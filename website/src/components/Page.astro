@@ -1,0 +1,94 @@
+---
+import "@kieksme/kieksme-tokens/css";
+import "@kieksme/kieksme-astro/styles.css";
+import "@kieksme/kieksme-astro/fonts.css";
+import "../style.css";
+import Button from "@kieksme/kieksme-astro/components/Button";
+import Heading from "@kieksme/kieksme-astro/components/Heading";
+import Logo from "@kieksme/kieksme-astro/components/Logo";
+import { LOCALES, SITE, localeByCode } from "../../i18n/locales";
+
+interface Props { code: string }
+const locale = localeByCode(Astro.props.code);
+const m = locale.messages;
+const url = `${SITE}${locale.path}`;
+---
+<!doctype html>
+<html lang={locale.code}>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self' data:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>{m.title}</title>
+    <meta name="description" content={m.description}>
+    <meta name="theme-color" content="#1e2a45">
+    <meta property="og:title" content={m.title}>
+    <meta property="og:description" content={m.ogDescription}>
+    <meta property="og:url" content={url}>
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content={locale.ogLocale}>
+    <link rel="canonical" href={url}>
+    {LOCALES.map((l) => <link rel="alternate" hreflang={l.code} href={`${SITE}${l.path}`}>)}
+    <link rel="alternate" hreflang="x-default" href={`${SITE}/`}>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  </head>
+  <body>
+    <header class="wrap top">
+      <a class="brand" href="https://kieks.me"><Logo size={40} /><strong>kieks<span>.me</span></strong></a>
+      <span class="badge">🚧 {m.wip}</span>
+      <label class="lang-picker">
+        <span class="visually-hidden">{m.languages}</span>
+        <select id="lang" aria-label={m.languages}>
+          {LOCALES.map((l) => <option value={l.path} lang={l.code} selected={l.code === locale.code}>{l.label}</option>)}
+        </select>
+      </label>
+      <noscript>
+        <nav class="langs-fallback" aria-label={m.languages}>
+          {LOCALES.map((l) => <a href={l.path} lang={l.code} hreflang={l.code} aria-current={l.code === locale.code ? "page" : undefined}>{l.label}</a>)}
+        </nav>
+      </noscript>
+    </header>
+
+    <main class="wrap">
+      <section class="hero" data-perch>
+        <p class="eyebrow">{m.eyebrow}</p>
+        <h1 set:html={m.headline} />
+        <p>{m.intro}</p>
+        <p class="hint">👇 {m.hint}</p>
+        <div class="controls" role="group" aria-label={m.controls}>
+          <Button type="button" variant="secondary" data-action="poke" label={`👉 ${m.poke}`} />
+          <Button type="button" variant="secondary" data-action="eat" label={`🌱 ${m.feed}`} />
+          <Button type="button" variant="secondary" data-action="sleep" label={`💤 ${m.sleep}`} />
+          <Button type="button" variant="secondary" data-action="fart" label={`💨 ${m.fart}`} />
+          <Button type="button" variant="ghost" data-action="pause" aria-pressed="false" data-pause={`⏸ ${m.pause}`} data-resume={`▶ ${m.resume}`} label={`⏸ ${m.pause}`} />
+        </div>
+      </section>
+
+      <Heading level={2}>{m.featuresTitle}</Heading>
+      <p>{m.featuresNote}</p>
+      <ul class="grid">
+        <li data-perch><h3>🪟 {m.f1Title}</h3><p>{m.f1}</p></li>
+        <li data-perch><h3>👉 {m.f2Title}</h3><p>{m.f2}</p></li>
+        <li data-perch><h3>🖱️ {m.f3Title}</h3><p>{m.f3}</p></li>
+        <li data-perch><h3>🚀 {m.f4Title}</h3><p>{m.f4}</p></li>
+        <li data-perch><h3>💤 {m.f5Title}</h3><p>{m.f5}</p></li>
+        <li data-perch><h3>🔒 {m.f6Title}</h3><p>{m.f6}</p></li>
+      </ul>
+
+      <section class="cta" data-perch>
+        <Heading level={2}>{m.ctaTitle}</Heading>
+        <p>{m.cta}</p>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p set:html={m.footer} />
+      <p><a href="https://kieks.me/impressum">{m.imprint}</a> · <a href={locale.privacy}>{m.privacy}</a></p>
+    </footer>
+
+    <canvas aria-hidden="true"></canvas>
+    <script>
+      import "../client/main";
+    </script>
+  </body>
+</html>

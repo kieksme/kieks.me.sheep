@@ -1,4 +1,9 @@
 # Eigenständiges Projekt: verhindert, dass pnpm den Root-Workspace der App benutzt.
 onlyBuiltDependencies:
   - esbuild
+  - sharp
 minimumReleaseAge: 1440
+# Die Tokens kommen aus dem gepinnten Tarball in vendor/ (siehe scripts/vendor-ui.sh),
+# nicht aus der Registry. minimumReleaseAge bleibt aktiv.
+overrides:
+  "@kieksme/kieksme-tokens": "file:./vendor/kieksme-kieksme-tokens-0.6.1.tgz"

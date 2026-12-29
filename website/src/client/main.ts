@@ -1,12 +1,11 @@
-import "@fontsource/hanken-grotesk/latin-800.css";
-import "@fontsource/hanken-grotesk/latin-900.css";
-import "@fontsource/source-sans-3/latin-400.css";
-import "@fontsource/source-sans-3/latin-700.css";
-import "./style.css";
-import { drawDropping, drawFinger, drawSheep } from "../../src/draw.js";
-import { act, createGame, grab, hitSheep, poke, release, tick, type Point } from "../../src/game.js";
-import type { Action } from "../../src/sheep.js";
-import { toWorld, type View } from "./world.js";
+
+
+
+
+import { drawDropping, drawFinger, drawSheep } from "../../../src/draw.js";
+import { act, createGame, grab, hitSheep, poke, release, tick, type Point } from "../../../src/game.js";
+import type { Action } from "../../../src/sheep.js";
+import { toWorld, type View } from "../world.js";
 
 const canvas = document.querySelector("canvas")!;
 const ctx = canvas.getContext("2d")!;
