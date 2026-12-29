@@ -12,6 +12,9 @@ interface Props { code: string }
 const locale = localeByCode(Astro.props.code);
 const m = locale.messages;
 const url = `${SITE}${locale.path}`;
+// Bei einem neuen Release Version hier anpassen (siehe README).
+const VERSION = "1.0.0";
+const RELEASE = "https://github.com/kieksme/kieks.me.sheep/releases/download/v1.0.0";
 ---
 <!doctype html>
 <html lang={locale.code}>
@@ -78,6 +81,13 @@ const url = `${SITE}${locale.path}`;
       <section class="cta" data-perch>
         <Heading level={2}>{m.ctaTitle}</Heading>
         <p>{m.cta}</p>
+        <div class="downloads">
+          <Button href={`${RELEASE}/sheep_${VERSION}_universal.dmg`} label={m.dlMac} variant="primary" />
+          <Button href={`${RELEASE}/sheep_${VERSION}_x64-setup.exe`} label={m.dlWin} variant="primary" />
+          <Button href={`${RELEASE}/sheep_${VERSION}_amd64.AppImage`} label={m.dlLinux} variant="primary" />
+        </div>
+        <p class="note">{m.dlNote}</p>
+        <p><a href="https://github.com/kieksme/kieks.me.sheep/releases/latest">{m.dlAll}</a></p>
       </section>
     </main>
 
