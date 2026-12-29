@@ -41,4 +41,6 @@ export const zh: Messages = {
   dlLinux: "Linux(AppImage)",
   dlNote: "未签名:首次在 macOS 上打开时,到“系统设置 → 隐私与安全性”里选择“仍要打开”。Windows 的 SmartScreen 提示中选择“更多信息 → 仍要运行”。",
   dlAll: "GitHub 上的全部文件",
+  themeLight: "切换到浅色模式",
+  themeDark: "切换到深色模式",
 };

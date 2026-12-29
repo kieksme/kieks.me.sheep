@@ -41,4 +41,6 @@ export const fr: Messages = {
   dlLinux: "Linux (AppImage)",
   dlNote: "Non signé : au premier lancement sur macOS, allez dans Réglages Système → Confidentialité et sécurité et choisissez « Ouvrir quand même ». Sous Windows, SmartScreen : « Informations complémentaires → Exécuter quand même ».",
   dlAll: "Tous les fichiers sur GitHub",
+  themeLight: "Passer en mode clair",
+  themeDark: "Passer en mode sombre",
 };

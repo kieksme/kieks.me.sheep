@@ -6,6 +6,7 @@ import "../style.css";
 import Button from "@kieksme/kieksme-astro/components/Button";
 import Heading from "@kieksme/kieksme-astro/components/Heading";
 import Logo from "@kieksme/kieksme-astro/components/Logo";
+import ThemeToggle from "@kieksme/kieksme-astro/components/ThemeToggle";
 import { LOCALES, SITE, localeByCode } from "../../i18n/locales";
 
 interface Props { code: string }
@@ -45,6 +46,7 @@ const RELEASE = "https://github.com/kieksme/kieks.me.sheep/releases/download/v1.
           {LOCALES.map((l) => <option value={l.path} lang={l.code} selected={l.code === locale.code}>{l.label}</option>)}
         </select>
       </label>
+      <ThemeToggle variant="button" persist storageKey="sheep-theme" lightLabel={m.themeLight} darkLabel={m.themeDark} />
       <noscript>
         <nav class="langs-fallback" aria-label={m.languages}>
           {LOCALES.map((l) => <a href={l.path} lang={l.code} hreflang={l.code} aria-current={l.code === locale.code ? "page" : undefined}>{l.label}</a>)}

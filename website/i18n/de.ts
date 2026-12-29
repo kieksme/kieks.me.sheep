@@ -21,7 +21,7 @@ export const de = {
   f1: "Läuft auf Fensterkanten, klettert an den Seiten hoch und fällt runter, wenn du das Fenster zumachst.",
   f2Title: "kieks-Finger",
   f2: "Ab und zu piekst der Finger aus dem Logo und schubst das Schaf runter. Rude, aber lustig.",
-  f3Title: "Drag &amp; Drop",
+  f3Title: "Drag & Drop",
   f3: "Anfassen, woanders loslassen, es plumpst aufs nächste Fenster darunter.",
   f4Title: "Dock-Hüpfer",
   f4: "Fährt dein Dock hoch, wird das Schaf hochgeschubst, hüpft kurz und landet wieder.",
@@ -40,6 +40,8 @@ export const de = {
   dlLinux: "Linux (AppImage)",
   dlNote: "Unsigniert: Beim ersten Start auf macOS unter Systemeinstellungen → Datenschutz & Sicherheit „Dennoch öffnen“ wählen. Unter Windows bei SmartScreen „Weitere Informationen → Trotzdem ausführen“.",
   dlAll: "Alle Dateien auf GitHub",
+  themeLight: "Hellmodus aktivieren",
+  themeDark: "Dunkelmodus aktivieren",
 };
 
 export type Messages = typeof de;

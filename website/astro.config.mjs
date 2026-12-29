@@ -5,5 +5,6 @@ export default defineConfig({
   site: "https://sheep.kieks.me",
   output: "static",
   build: { inlineStylesheets: "never" },
-  vite: { server: { fs: { allow: [".", "../src"] } } },
+  // Scripts nie inline ausliefern: die CSP erlaubt nur 'self' und blockiert Inline-Skripte.
+  vite: { build: { assetsInlineLimit: 0 }, server: { fs: { allow: [".", "../src"] } } },
 });

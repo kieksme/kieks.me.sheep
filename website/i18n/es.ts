@@ -41,4 +41,6 @@ export const es: Messages = {
   dlLinux: "Linux (AppImage)",
   dlNote: "Sin firmar: al abrirla por primera vez en macOS, ve a Ajustes del Sistema → Privacidad y seguridad y elige „Abrir igualmente“. En Windows, SmartScreen: „Más información → Ejecutar de todas formas“.",
   dlAll: "Todos los archivos en GitHub",
+  themeLight: "Activar modo claro",
+  themeDark: "Activar modo oscuro",
 };
