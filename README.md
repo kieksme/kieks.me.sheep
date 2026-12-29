@@ -1,4 +1,4 @@
-# Schaf 🐑
+# sheep.exe 🐑
 
 Desktop-Schaf für macOS: läuft, frisst, pupst, kackt und chillt auf Fenstern.
 Mit der Maus anfassen und woanders fallen lassen; es klettert an Fensterseiten und am
