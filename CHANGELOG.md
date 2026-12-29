@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/kieksme/kieks.me.sheep/compare/v1.1.0...v1.2.0) (2026-12-29)
+
+
+### Features
+
+* **website:** remove dark mode frames and break German headline ([#16](https://github.com/kieksme/kieks.me.sheep/issues/16)) ([2f3ec24](https://github.com/kieksme/kieks.me.sheep/commit/2f3ec24330674683e588d40a8ac6a7fed741c6b8))
+
+
+### Bug Fixes
+
+* **website:** soften dark mode borders and section heading size ([#15](https://github.com/kieksme/kieks.me.sheep/issues/15)) ([6c25acf](https://github.com/kieksme/kieks.me.sheep/commit/6c25acf0b2f68b07ffae3e830e5b59f302da5a6c))
+
 ## [1.1.0](https://github.com/kieksme/kieks.me.sheep/compare/v1.0.0...v1.1.0) (2026-12-29)
 
 
