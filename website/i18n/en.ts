@@ -22,7 +22,7 @@ export const en: Messages = {
   f1: "Walks along window edges, climbs up the sides and drops down when you close the window.",
   f2Title: "The kieks finger",
   f2: "Every now and then the finger from the logo pokes the sheep off its window. Rude, but funny.",
-  f3Title: "Drag &amp; drop",
+  f3Title: "Drag & drop",
   f3: "Pick it up, let go somewhere else, and it flops onto the next window below.",
   f4Title: "Dock bounce",
   f4: "When your Dock slides up, it shoves the sheep upwards. A little hop, then it lands again.",
