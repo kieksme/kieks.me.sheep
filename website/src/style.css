@@ -48,3 +48,6 @@ canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 .langs-fallback a { color: var(--text); }
 .langs-fallback a[aria-current="page"] { font-weight: 700; color: var(--link); text-decoration: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.downloads { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0 0.5rem; }
+.note { font-size: 0.95rem; }

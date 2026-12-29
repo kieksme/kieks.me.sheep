@@ -29,12 +29,17 @@ export const de = {
   f5: "Fressen, schlafen, pupsen, kacken. Alles selbst gezeichnet. Die Häufchen verschwinden wieder, promise.",
   f6Title: "Nicht neugierig",
   f6: "Die App liest nur Position und Größe deiner Fenster. Keine Titel, keine Inhalte.",
-  ctaTitle: "Wann kann ich's haben?",
-  cta: "Noch gibt's keinen Download. Sobald die App fertig paketiert ist, steht er hier. Bis dahin darfst du das Browser-Schaf ärgern.",
+  ctaTitle: "Jetzt herunterladen",
+  cta: "Version 1.0.0. Die Builds sind noch nicht signiert, siehe Hinweis unten.",
   footer: "Inspiriert vom alten eSheep, aber alles neu gezeichnet und gebaut. Ein Projekt von <a href=\"https://kieks.me\">kieks.me</a>.",
   imprint: "Impressum",
   privacy: "Datenschutz",
   languages: "Sprache",
+  dlMac: "macOS (Apple Silicon und Intel)",
+  dlWin: "Windows (Installer)",
+  dlLinux: "Linux (AppImage)",
+  dlNote: "Unsigniert: Beim ersten Start auf macOS unter Systemeinstellungen → Datenschutz & Sicherheit „Dennoch öffnen“ wählen. Unter Windows bei SmartScreen „Weitere Informationen → Trotzdem ausführen“.",
+  dlAll: "Alle Dateien auf GitHub",
 };
 
 export type Messages = typeof de;

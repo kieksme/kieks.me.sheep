@@ -13,7 +13,9 @@ for (const [file, lang] of Object.entries(pages)) {
   if (!html.includes(`<html lang="${lang}">`)) problems.push(`${file}: lang fehlt oder falsch`);
   const alternates = (html.match(/hreflang="[^"]+"/g) ?? []).length;
   if (alternates < 6) problems.push(`${file}: zu wenige hreflang-Links (${alternates})`);
-  for (const [, url] of html.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)) {
+  // Geladene Ressourcen (src und <link>) müssen von uns kommen. Links zu Downloads sind Navigation und dürfen extern sein.
+  for (const match of html.matchAll(/<(?:script|img)[^>]*\ssrc="(https?:\/\/[^"]+)"|<link[^>]*href="(https?:\/\/[^"]+)"/g)) {
+    const url = match[1] ?? match[2];
     if (!/^https:\/\/(sheep\.kieks\.me|kieks\.me)\b/.test(url)) problems.push(`${file}: Fremdressource ${url}`);
   }
   if (/\{\{|undefined/.test(html)) problems.push(`${file}: Platzhalter nicht ersetzt`);

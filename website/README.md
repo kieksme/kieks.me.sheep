@@ -13,6 +13,10 @@ Die Schaf-Simulation wird direkt aus `../src/{sheep,game,draw}.ts` der App impor
 DE (`/`), EN, FR, ES und vereinfachtes Chinesisch (`/zh/`). Vorlage: `index.html`, Texte: `i18n/<sprache>.ts`.
 Neue Texte zuerst in `i18n/de.ts`; fehlt ein Schlüssel in einer Übersetzung, schlägt der Typecheck fehl.
 
+## Downloads
+
+Die Links in `src/components/Page.astro` zeigen auf die Dateien des Releases `v1.0.0`. Bei einem neuen Release `VERSION` und `RELEASE` dort anpassen.
+
 ## Einmalig einrichten (Admin)
 
 1. Settings → Pages → Source: **GitHub Actions**, Custom domain: `sheep.kieks.me`, **Enforce HTTPS**.
