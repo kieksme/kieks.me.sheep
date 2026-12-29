@@ -1,11 +1,13 @@
 /* Farben und Schriften aus brand.kieks.me; Schriften selbst gehostet (keine Google-Fonts-Requests). */
 :root {
   --navy: #1e2a45; --fuchsia: #ff008f; --aqua: #00ffdc;
-  --bg: #f4f5f9; --surface: #fff; --text: var(--navy); --ink: var(--navy); --link: #c8006f;
+  --bg: #f4f5f9; --surface: #fff; --text: var(--navy); --ink: var(--navy); --link: #c8006f; --border: var(--navy);
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: #07090d; --link: #ff4fb0; }
+  :root { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: #f4f5f9; --link: #ff4fb0; --border: #f4f5f9;
+    /* Die ui-Komponenten lesen --text-primary und --surface; ohne Override bleiben sie im Dark Mode navy. */
+    --text-primary: #f4f5f9; --text-secondary: #b8bdd0; --text-link: #ff4fb0; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 1.0625rem/1.6 "Source Sans 3", system-ui, sans-serif; }
@@ -13,6 +15,8 @@ h1, h2, h3, button, .brand { font-family: "Hanken Grotesk", system-ui, sans-seri
 h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); font-weight: 900; margin: 0.5rem 0 1rem; }
 h1 em { font-style: normal; color: var(--link); }
 h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 4rem 0 0.5rem; }
+/* .ui-heading setzt margin: 0 und gewinnt sonst gegen das h2-Element, daher eigene Klassenregel. */
+h2.ui-heading { margin: 4rem 0 0.75rem; }
 h3 { margin: 0 0 0.5rem; }
 a { color: var(--link); }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--fuchsia); outline-offset: 3px; }
@@ -20,7 +24,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--fuchsia); outli
 .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem 1rem; padding-block: 1.25rem; }
 .brand { display: flex; align-items: center; gap: 0.5rem; color: var(--text); font-weight: 800; font-size: 1.25rem; text-decoration: none; }
 .brand span { color: var(--link); }
-.lang-picker select { font: inherit; font-weight: 700; padding: 0.3rem 2rem 0.3rem 0.6rem; border: 3px solid var(--navy); background: var(--surface); color: var(--text); }
+.lang-picker select { font: inherit; font-weight: 700; padding: 0.3rem 2rem 0.3rem 0.6rem; border: 3px solid var(--border); background: var(--surface); color: var(--text); }
 .langs-fallback { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
 .langs-fallback a { color: var(--text); }
 .langs-fallback a[aria-current="page"] { font-weight: 700; color: var(--link); text-decoration: none; }
@@ -33,17 +37,17 @@ main { padding-bottom: 3rem; }
 .hero { margin-top: 3.5rem; padding: clamp(1.5rem, 5vw, 3rem); }
 .eyebrow { font-weight: 700; margin: 0; }
 .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-button { font-weight: 800; font-size: 1rem; padding: 0.6rem 1rem; border: 3px solid var(--navy); background: #fff; color: var(--navy); cursor: pointer; }
-button:hover, button[aria-pressed="true"] { background: var(--aqua); }
+button { font-weight: 800; font-size: 1rem; padding: 0.6rem 1rem; border: 3px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+button:hover, button[aria-pressed="true"] { background: var(--aqua); color: var(--navy); }
 .grid { list-style: none; padding: 0; margin: 4rem 0 0; display: grid; gap: 4rem 2rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
 .cta { margin-top: 5rem; }
-.cta h2 { margin-top: 0; }
+.cta h2, .cta h2.ui-heading { margin-top: 0; }
 footer { padding-block: 2rem 6rem; }
 canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 
 /* Sprachwahl im Header */
 .lang-picker { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; }
-.lang-picker select { font: inherit; font-weight: 700; padding: 0.3rem 2rem 0.3rem 0.6rem; border: 3px solid var(--navy); background: var(--surface); color: var(--text); }
+.lang-picker select { font: inherit; font-weight: 700; padding: 0.3rem 2rem 0.3rem 0.6rem; border: 3px solid var(--border); background: var(--surface); color: var(--text); }
 .langs-fallback { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
 .langs-fallback a { color: var(--text); }
 .langs-fallback a[aria-current="page"] { font-weight: 700; color: var(--link); text-decoration: none; }
