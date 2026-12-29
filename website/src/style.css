@@ -38,3 +38,11 @@ button:hover, button[aria-pressed="true"] { background: var(--aqua); }
 .cta h2 { margin-top: 0; }
 footer { padding-block: 2rem 6rem; }
 canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+
+/* Sprachwahl im Header */
+.lang-picker { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.lang-picker select { font: inherit; font-weight: 700; padding: 0.3rem 2rem 0.3rem 0.6rem; border: 3px solid var(--navy); background: var(--surface); color: var(--text); }
+.langs-fallback { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+.langs-fallback a { color: var(--text); }
+.langs-fallback a[aria-current="page"] { font-weight: 700; color: var(--link); text-decoration: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

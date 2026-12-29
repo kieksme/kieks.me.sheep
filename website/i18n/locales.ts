@@ -20,29 +20,8 @@ export const LOCALES: Locale[] = [
   { code: "zh-Hans", path: "/zh/", ogLocale: "zh_CN", label: "中文", privacy: PRIVACY_EN, messages: zh },
 ];
 
-/** Sprache zu einem URL-Pfad; Unbekanntes ist Deutsch. */
-export const localeFor = (url: string): Locale =>
-  LOCALES.find((l) => l.path !== "/" && `${url.split(/[?#]/)[0]}/`.startsWith(l.path)) ?? LOCALES[0];
-
-/** Füllt die `{{platzhalter}}` der Vorlage. Ein unbekannter Schlüssel bricht den Build ab. */
-export function render(template: string, locale: Locale): string {
-  const alternates = [...LOCALES.map((l) => [l.code, l.path]), ["x-default", "/"]]
-    .map(([code, path]) => `<link rel="alternate" hreflang="${code}" href="${SITE}${path}">`)
-    .join("\n  ");
-  const switcher = LOCALES.map((l) =>
-    `<a href="${l.path}" lang="${l.code}" hreflang="${l.code}"${l === locale ? ' aria-current="page"' : ""}>${l.label}</a>`,
-  ).join("\n      ");
-  const values: Record<string, string> = {
-    ...locale.messages,
-    lang: locale.code,
-    url: `${SITE}${locale.path}`,
-    ogLocale: locale.ogLocale,
-    privacyUrl: locale.privacy,
-    alternates,
-    switcher,
-  };
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
-    if (!(key in values)) throw new Error(`Unbekannter Platzhalter: ${key}`);
-    return values[key];
-  });
-}
+export const localeByCode = (code: string): Locale => {
+  const locale = LOCALES.find((l) => l.code === code);
+  if (!locale) throw new Error(`Unbekannte Sprache: ${code}`);
+  return locale;
+};
