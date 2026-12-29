@@ -29,9 +29,17 @@ export function render(template: string, locale: Locale): string {
   const alternates = [...LOCALES.map((l) => [l.code, l.path]), ["x-default", "/"]]
     .map(([code, path]) => `<link rel="alternate" hreflang="${code}" href="${SITE}${path}">`)
     .join("\n  ");
-  const switcher = LOCALES.map((l) =>
-    `<a href="${l.path}" lang="${l.code}" hreflang="${l.code}"${l === locale ? ' aria-current="page"' : ""}>${l.label}</a>`,
-  ).join("\n      ");
+  const options = LOCALES.map((l) =>
+    `<option value="${l.path}" lang="${l.code}"${l === locale ? " selected" : ""}>${l.label}</option>`,
+  ).join("");
+  // Ohne JavaScript bleibt ein Link pro Sprache sichtbar, der Dropdown ersetzt sie erst mit Script.
+  const switcher = `<label class="lang-picker">
+        <span class="visually-hidden">${locale.messages.languages}</span>
+        <select id="lang" aria-label="${locale.messages.languages}">${options}</select>
+      </label>
+      <noscript><nav class="langs-fallback" aria-label="${locale.messages.languages}">${LOCALES.map((l) =>
+        `<a href="${l.path}" lang="${l.code}" hreflang="${l.code}"${l === locale ? ' aria-current="page"' : ""}>${l.label}</a>`,
+      ).join(" ")}</nav></noscript>`;
   const values: Record<string, string> = {
     ...locale.messages,
     lang: locale.code,
