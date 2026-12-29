@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.0](https://github.com/kieksme/kieks.me.sheep/compare/v1.0.0...v1.1.0) (2026-12-29)
+
+
+### Features
+
+* **website:** add download buttons for macOS, Windows and Linux ([#10](https://github.com/kieksme/kieks.me.sheep/issues/10)) ([d393666](https://github.com/kieksme/kieks.me.sheep/commit/d3936666d9af6b0c78a67017e493df84371d05ce))
+* **website:** Landingpage mit Astro und kieks.me.ui-Komponenten ([#8](https://github.com/kieksme/kieks.me.sheep/issues/8)) ([3eadada](https://github.com/kieksme/kieks.me.sheep/commit/3eadadac45f82d8461002847a72ec394447b155e))
+* **website:** replace language links with a dropdown ([#7](https://github.com/kieksme/kieks.me.sheep/issues/7)) ([05aaa3c](https://github.com/kieksme/kieks.me.sheep/commit/05aaa3cb533d2168ee9d3adb4307e23186aff5e0))
+* **website:** Theme-Umschalter und Dark-Mode-Fixes ([#11](https://github.com/kieksme/kieks.me.sheep/issues/11)) ([af93827](https://github.com/kieksme/kieks.me.sheep/commit/af93827dfa49ceaf1c5a164281eb471a83c7c884))
+
 ## 1.0.0 (2026-12-29)
 
 
