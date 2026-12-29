@@ -8,6 +8,11 @@ Statische Seite (Vite + TypeScript) für GitHub Pages.
 
 Die Schaf-Simulation wird direkt aus `../src/{sheep,game,draw}.ts` der App importiert.
 
+## Sprachen
+
+DE (`/`), EN, FR, ES und vereinfachtes Chinesisch (`/zh/`). Vorlage: `index.html`, Texte: `i18n/<sprache>.ts`.
+Neue Texte zuerst in `i18n/de.ts`; fehlt ein Schlüssel in einer Übersetzung, schlägt der Typecheck fehl.
+
 ## Einmalig einrichten (Admin)
 
 1. Settings → Pages → Source: **GitHub Actions**, Custom domain: `sheep.kieks.me`, **Enforce HTTPS**.

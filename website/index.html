@@ -1,62 +1,64 @@
 <!doctype html>
-<html lang="de">
+<html lang="{{lang}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>sheep.exe – dein Desktop-Schaf für macOS</title>
-  <meta name="description" content="Ein kleines Schaf, das auf deinen Fenstern rumläuft, frisst, pennt und ab und zu runtergeschubst wird. Für macOS, gerade in Arbeit.">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
   <meta name="theme-color" content="#1e2a45">
-  <meta property="og:title" content="sheep.exe – dein Desktop-Schaf für macOS">
-  <meta property="og:description" content="Läuft auf deinen Fenstern rum. Macht Schaf-Sachen. Mehr nicht.">
-  <meta property="og:url" content="https://sheep.kieks.me/">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{ogDescription}}">
+  <meta property="og:url" content="{{url}}">
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="de_DE">
-  <link rel="canonical" href="https://sheep.kieks.me/">
+  <meta property="og:locale" content="{{ogLocale}}">
+  <link rel="canonical" href="{{url}}">
+  {{alternates}}
   <link rel="icon" type="image/svg+xml" href="/logo.svg">
 </head>
 <body>
   <header class="wrap top">
     <a class="brand" href="https://kieks.me"><img src="/logo.svg" alt="" width="40" height="40"><strong>kieks<span>.me</span></strong></a>
-    <span class="badge">🚧 noch in Arbeit</span>
+    <span class="badge">🚧 {{wip}}</span>
+    <nav class="langs" aria-label="{{languages}}">
+      {{switcher}}
+    </nav>
   </header>
 
   <main class="wrap">
     <section class="hero" data-perch>
-      <p class="eyebrow">sheep.exe · Desktop-Schaf für macOS (Apple Silicon)</p>
-      <h1>Dein Desktop, aber mit <em>Schaf</em>.</h1>
-      <p>Es läuft auf deinen Fensterkanten rum, frisst, pennt und benimmt sich daneben.
-        Produktivität? Kennt es nicht. No cap.</p>
-      <p class="hint">👇 Das da unten ist echt: pack es mit der Maus (oder dem Finger) und wirf es irgendwo ab.</p>
-      <div class="controls" role="group" aria-label="Schaf steuern">
-        <button type="button" data-action="poke">👉 Schubsen</button>
-        <button type="button" data-action="eat">🌱 Füttern</button>
-        <button type="button" data-action="sleep">💤 Schlafen</button>
-        <button type="button" data-action="fart">💨 Pups</button>
-        <button type="button" data-action="pause" aria-pressed="false">⏸ Pause</button>
+      <p class="eyebrow">{{eyebrow}}</p>
+      <h1>{{headline}}</h1>
+      <p>{{intro}}</p>
+      <p class="hint">👇 {{hint}}</p>
+      <div class="controls" role="group" aria-label="{{controls}}">
+        <button type="button" data-action="poke">👉 {{poke}}</button>
+        <button type="button" data-action="eat">🌱 {{feed}}</button>
+        <button type="button" data-action="sleep">💤 {{sleep}}</button>
+        <button type="button" data-action="fart">💨 {{fart}}</button>
+        <button type="button" data-action="pause" aria-pressed="false" data-pause="⏸ {{pause}}" data-resume="▶ {{resume}}">⏸ {{pause}}</button>
       </div>
     </section>
 
-    <h2>Was das Schaf so treibt</h2>
-    <p>So ist es geplant. Die App wird gerade gebaut, noch ist nicht alles auf einem echten Mac getestet.</p>
+    <h2>{{featuresTitle}}</h2>
+    <p>{{featuresNote}}</p>
     <ul class="grid">
-      <li data-perch><h3>🪟 Fenster-Parkour</h3><p>Läuft auf Fensterkanten, klettert an den Seiten hoch und fällt runter, wenn du das Fenster zumachst.</p></li>
-      <li data-perch><h3>👉 kieks-Finger</h3><p>Ab und zu piekst der Finger aus dem Logo und schubst das Schaf runter. Rude, aber lustig.</p></li>
-      <li data-perch><h3>🖱️ Drag &amp; Drop</h3><p>Anfassen, woanders loslassen, es plumpst aufs nächste Fenster darunter.</p></li>
-      <li data-perch><h3>🚀 Dock-Hüpfer</h3><p>Fährt dein Dock hoch, wird das Schaf hochgeschubst, hüpft kurz und landet wieder.</p></li>
-      <li data-perch><h3>💤 Schaf-Alltag</h3><p>Fressen, schlafen, pupsen, kacken. Alles selbst gezeichnet. Die Häufchen verschwinden wieder, promise.</p></li>
-      <li data-perch><h3>🔒 Nicht neugierig</h3><p>Die App liest nur Position und Größe deiner Fenster. Keine Titel, keine Inhalte.</p></li>
+      <li data-perch><h3>🪟 {{f1Title}}</h3><p>{{f1}}</p></li>
+      <li data-perch><h3>👉 {{f2Title}}</h3><p>{{f2}}</p></li>
+      <li data-perch><h3>🖱️ {{f3Title}}</h3><p>{{f3}}</p></li>
+      <li data-perch><h3>🚀 {{f4Title}}</h3><p>{{f4}}</p></li>
+      <li data-perch><h3>💤 {{f5Title}}</h3><p>{{f5}}</p></li>
+      <li data-perch><h3>🔒 {{f6Title}}</h3><p>{{f6}}</p></li>
     </ul>
 
     <section class="cta" data-perch>
-      <h2>Wann kann ich's haben?</h2>
-      <p>Noch gibt's keinen Download. Sobald die App fertig paketiert ist, steht er hier.
-        Bis dahin darfst du das Browser-Schaf ärgern.</p>
+      <h2>{{ctaTitle}}</h2>
+      <p>{{cta}}</p>
     </section>
   </main>
 
   <footer class="wrap">
-    <p>Inspiriert vom alten eSheep, aber alles neu gezeichnet und gebaut. Ein Projekt von <a href="https://kieks.me">kieks.me</a>.</p>
-    <p><a href="https://kieks.me/impressum">Impressum</a> · <a href="https://kieks.me/datenschutz">Datenschutz</a></p>
+    <p>{{footer}}</p>
+    <p><a href="https://kieks.me/impressum">{{imprint}}</a> · <a href="{{privacyUrl}}">{{privacy}}</a></p>
   </footer>
 
   <canvas aria-hidden="true"></canvas>
