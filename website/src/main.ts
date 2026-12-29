@@ -29,7 +29,7 @@ let clock = 0;
 
 function setPaused(value: boolean): void {
   paused = value;
-  pauseButton.textContent = paused ? "▶ Los, Schaf" : "⏸ Pause";
+  pauseButton.textContent = (paused ? pauseButton.dataset.resume : pauseButton.dataset.pause) ?? "";
   pauseButton.setAttribute("aria-pressed", String(paused));
 }
 
