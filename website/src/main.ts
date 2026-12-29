@@ -11,6 +11,11 @@ import { toWorld, type View } from "./world.js";
 const canvas = document.querySelector("canvas")!;
 const ctx = canvas.getContext("2d")!;
 const perches = [...document.querySelectorAll("[data-perch]")];
+// Sprachwahl: Der Dropdown springt direkt zur gewählten Sprachseite.
+document.querySelector<HTMLSelectElement>("#lang")?.addEventListener("change", (event) => {
+  location.href = (event.target as HTMLSelectElement).value;
+});
+
 const pauseButton = document.querySelector<HTMLButtonElement>('[data-action="pause"]')!;
 
 const view = (): View => ({

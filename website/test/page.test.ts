@@ -21,6 +21,14 @@ describe.each(LOCALES)("Seite $code", (locale) => {
     for (const text of Object.values(locale.messages)) expect(text.trim()).not.toBe("");
   });
 
+  it("bietet eine Sprachauswahl mit allen Sprachen und markiert die aktuelle", () => {
+    for (const other of LOCALES) {
+      expect(html).toContain(`<option value="${other.path}" lang="${other.code}"${other.code === locale.code ? " selected" : ""}>${other.label}</option>`);
+    }
+    expect(html.match(/ selected>/g)).toHaveLength(1);
+    expect(html).toContain("<noscript>");
+  });
+
   it("verlinkt Impressum und Datenschutz", () => {
     expect(html).toContain('href="https://kieks.me/impressum"');
     expect(html).toContain(`href="${locale.privacy}"`);
