@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGame, grab, release, tick } from "../src/sim/game.js";
+import { createGame, grab, release, tick } from "../../src/game.js";
 import { toWorld } from "../src/world.js";
 
 const view = { scrollX: 0, scrollY: 500, width: 800, height: 600 };

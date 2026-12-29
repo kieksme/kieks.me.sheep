@@ -14,4 +14,5 @@ const csp: Plugin = {
   }],
 };
 
-export default defineConfig({ base: "/", plugins: [csp], build: { assetsInlineLimit: 0 } });
+// Die Simulation kommt direkt aus ../src der App.
+export default defineConfig({ base: "/", server: { fs: { allow: [".", "../src"] } }, plugins: [csp], build: { assetsInlineLimit: 0 } });

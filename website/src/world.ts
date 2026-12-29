@@ -2,7 +2,7 @@
  * Übersetzt die Seite in die Welt der Schaf-Simulation: Der sichtbare Ausschnitt ist der
  * „Bildschirm“, die Karten sind die „Fenster“. Alles in Dokumentkoordinaten.
  */
-import type { Platform, Rect, Wall, World } from "./sim/sheep.js";
+import type { Platform, Rect, Wall, World } from "../../src/sheep.js";
 
 export interface View { scrollX: number; scrollY: number; width: number; height: number }
 /** Wie `DOMRect`: relativ zum sichtbaren Ausschnitt. */

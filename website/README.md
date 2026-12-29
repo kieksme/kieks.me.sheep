@@ -6,8 +6,7 @@ Statische Seite (Vite + TypeScript) für GitHub Pages.
     pnpm dev
     pnpm test && pnpm lint && pnpm typecheck && pnpm build
 
-`src/sim/` ist eine unveränderte Kopie von `src/{sheep,game,draw}.ts` der App.
-Sobald die App in `main` liegt, kann die Seite direkt von dort importieren.
+Die Schaf-Simulation wird direkt aus `../src/{sheep,game,draw}.ts` der App importiert.
 
 ## Einmalig einrichten (Admin)
 
