@@ -3,12 +3,16 @@ import { floorAt, SIZE, step, stepDropping, type Action, type Dropping, type Rec
 
 export interface Point { x: number; y: number }
 export interface Finger { t: number; dir: 1 | -1; x: number; y: number }
+export interface Look { wool: string; scale: number }
+export const DEFAULT_LOOK: Look = { wool: "#f4f1ea", scale: 1 };
+
 export interface Game {
   sheep: Sheep;
   droppings: Dropping[];
   finger: Finger | null;
   nextPoke: number;
   grab: Point | null; // offset cursor → sheep when grabbed
+  look: Look;
 }
 
 export const POKE_CONTACT = 0.6; // s until contact
@@ -17,13 +21,14 @@ const DROPPING_LIFE = 20;
 
 const pokeDelay = (random: () => number): number => 40 + random() * 80;
 
-export function createGame(screen: Rect, random: () => number = Math.random): Game {
+export function createGame(screen: Rect, random: () => number = Math.random, look: Look = DEFAULT_LOOK): Game {
   return {
     sheep: { x: screen.x + screen.width / 2, y: screen.y + 100, dir: 1, action: "fall", timer: 0, vy: 0 },
     droppings: [],
     finger: null,
     nextPoke: pokeDelay(random),
     grab: null,
+    look,
   };
 }
 

@@ -1,10 +1,9 @@
 /** Hand-drawn graphics. The finger is the path from the kieks.me logo. */
-import { POKE_CONTACT, POKE_END, type Finger } from "./game.js";
+import { DEFAULT_LOOK, POKE_CONTACT, POKE_END, type Finger, type Look } from "./game.js";
 import { SIZE, type Dropping, type Sheep } from "./sheep.js";
 
 type Ctx = CanvasRenderingContext2D;
 
-const WOOL = "#f4f1ea";
 const DARK = "#333";
 
 // Source: brand.kieks.me/logos/kieks.me-single-circle.svg (finger only)
@@ -38,9 +37,9 @@ function legs(ctx: Ctx, sheep: Sheep, t: number): void {
 }
 
 /** Cloud-shaped body; `lift` raises the rear (farting), `drop` lowers it. */
-function body(ctx: Ctx, drop: number, lift: number): void {
+function body(ctx: Ctx, drop: number, lift: number, wool: string): void {
   for (const [x, y] of [[-16, -28], [-4, -36], [10, -34], [14, -24], [0, -22], [-12, -20]]) {
-    circle(ctx, x, y + drop - (x < -5 ? lift : 0), 13, WOOL);
+    circle(ctx, x, y + drop - (x < -5 ? lift : 0), 13, wool);
   }
 }
 
@@ -64,23 +63,24 @@ function head(ctx: Ctx, x: number, y: number, eyes: "open" | "closed" | "happy" 
   }
 }
 
-export function drawSheep(ctx: Ctx, sheep: Sheep, t: number): void {
+export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAULT_LOOK): void {
   const { x, y, dir, action } = sheep;
+  const { wool } = look;
   ctx.save();
   if (action === "climb") {
     // Rotated by 90°: legs on the wall, head up
     ctx.translate(dir > 0 ? x + SIZE : x, y - SIZE / 2);
-    ctx.scale(dir, 1);
+    ctx.scale(dir * look.scale, look.scale);
     ctx.rotate(-Math.PI / 2);
   } else {
     ctx.translate(x + SIZE / 2, y);
-    ctx.scale(dir, 1);
+    ctx.scale(dir * look.scale, look.scale);
   }
   legs(ctx, sheep, t);
 
   if (action === "sleep") {
     const breathe = Math.sin(t / 600) * 1.5;
-    body(ctx, 10 + breathe, 0);
+    body(ctx, 10 + breathe, 0, wool);
     head(ctx, 22, -12 + breathe, "closed");
     ctx.scale(dir, 1); // never mirror the Zs
     ctx.fillStyle = "#4a6fb5";
@@ -91,7 +91,7 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number): void {
       ctx.fillText("z", dir * (26 + phase * 14), -26 - phase * 30);
     }
   } else if (action === "eat") {
-    body(ctx, 0, 0);
+    body(ctx, 0, 0, wool);
     const chew = Math.sin(t / 90) * 2;
     head(ctx, 25, -12 + chew, "happy");
     ctx.fillStyle = "#4a9d3f";
@@ -100,7 +100,7 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number): void {
     ctx.fillRect(31 + chew, -9 + chew, 9, 2); // blade in the mouth
   } else if (action === "fart") {
     const phase = (t / 900) % 1;
-    body(ctx, 0, Math.sin(Math.min(phase * 3, 1) * Math.PI) * 6);
+    body(ctx, 0, Math.sin(Math.min(phase * 3, 1) * Math.PI) * 6, wool);
     head(ctx, 24, -38, phase < 0.35 ? "wide" : "happy");
     ctx.globalAlpha = 0.85 * (1 - phase);
     for (const [dx, dy, r] of [[0, 0, 7], [-9, -7, 5], [-11, 6, 4]]) {
@@ -108,14 +108,14 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number): void {
     }
   } else if (action === "poop") {
     const strain = Math.sin(t / 40) * 0.8;
-    body(ctx, 6 + strain, 0);
+    body(ctx, 6 + strain, 0, wool);
     head(ctx, 24, -32 + strain, "closed");
     circle(ctx, -26, -12 + ((t / 25) % 12), 3, "#5a3a22");
   } else if (action === "drag" || action === "fall") {
-    body(ctx, 0, 0);
+    body(ctx, 0, 0, wool);
     head(ctx, 24, -40, "wide");
   } else {
-    body(ctx, 0, 0);
+    body(ctx, 0, 0, wool);
     head(ctx, 24, -38, action === "idle" && t % 3000 < 150 ? "closed" : "open");
   }
   ctx.restore();
