@@ -5,7 +5,7 @@ import { toWorld } from "../src/world.js";
 const view = { scrollX: 0, scrollY: 500, width: 800, height: 600 };
 const card = { left: 100, top: 200, width: 400, height: 150 };
 
-/** Lässt das Schaf fallen, bis es steht. */
+/** Lets the sheep fall until it stands still. */
 function settle(game: ReturnType<typeof createGame>, world: ReturnType<typeof toWorld>) {
   let next = game;
   for (let i = 0; i < 300 && next.sheep.action === "fall"; i++) next = tick(next, world, 0.02, { x: 0, y: 0 }, () => 0.75);
@@ -23,13 +23,13 @@ describe("toWorld", () => {
     ]);
   });
 
-  it("lässt das Schaf auf der Karte landen", () => {
+  it("lets the sheep land on the card", () => {
     const world = toWorld(view, [card]);
     const game = createGame({ x: 0, y: 500, width: 400, height: 600 }, () => 0.5);
     expect(settle(game, world).sheep.y).toBe(700);
   });
 
-  it("holt das Schaf beim Scrollen wieder in den sichtbaren Bereich", () => {
+  it("brings the sheep back into view when scrolling", () => {
     const start = settle(createGame(toWorld(view, []).screens[0], () => 0.5), toWorld(view, []));
     expect(start.sheep.y).toBe(1100);
     const scrolledUp = toWorld({ ...view, scrollY: 0 }, []);
@@ -37,7 +37,7 @@ describe("toWorld", () => {
     expect(settle(moved, scrolledUp).sheep.y).toBe(600);
   });
 
-  it("fällt nach Drag and Drop auf die Karte darunter", () => {
+  it("falls onto the card below after drag and drop", () => {
     const world = toWorld(view, [card]);
     let game = settle(createGame(world.screens[0], () => 0.5), world);
     game = grab(game, { x: game.sheep.x + 10, y: game.sheep.y - 10 });

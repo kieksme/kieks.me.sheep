@@ -13,7 +13,7 @@ interface Props { code: string }
 const locale = localeByCode(Astro.props.code);
 const m = locale.messages;
 const url = `${SITE}${locale.path}`;
-// Bei einem neuen Release Version hier anpassen (siehe README).
+// Update the version here for a new release (see README).
 const VERSION = "1.0.0";
 const RELEASE = "https://github.com/kieksme/kieks.me.sheep/releases/download/v1.0.0";
 ---

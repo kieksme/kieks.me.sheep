@@ -1,4 +1,4 @@
-/* Farben und Schriften aus brand.kieks.me; Schriften selbst gehostet (keine Google-Fonts-Requests). */
+/* Colors and fonts from brand.kieks.me; fonts are self-hosted (no Google Fonts requests). */
 :root {
   --navy: #1e2a45; --fuchsia: #ff008f; --aqua: #00ffdc;
   --bg: #f4f5f9; --surface: #fff; --text: var(--navy); --ink: var(--navy); --link: #c8006f; --border: var(--navy);
@@ -6,14 +6,14 @@
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-/* Dunkel: per Umschalter (data-theme) oder, ohne Attribut, nach Systemeinstellung. */
+/* Dark: via the toggle (data-theme) or, without the attribute, the system setting. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: #f4f5f9; --link: #ff4fb0; --border: #f4f5f9;
-    /* Die ui-Komponenten lesen --text-primary und --surface; ohne Override bleiben sie im Dark Mode navy. */
+    /* The ui components read --text-primary and --surface; without these overrides they stay navy in dark mode. */
     --text-primary: #f4f5f9; --text-secondary: #b8bdd0; --text-link: #ff4fb0; }
 }
 :root[data-theme="dark"] { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: #f4f5f9; --link: #ff4fb0; --border: #f4f5f9;
-    /* Die ui-Komponenten lesen --text-primary und --surface; ohne Override bleiben sie im Dark Mode navy. */
+    /* The ui components read --text-primary and --surface; without these overrides they stay navy in dark mode. */
     --text-primary: #f4f5f9; --text-secondary: #b8bdd0; --text-link: #ff4fb0; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 1.0625rem/1.6 "Source Sans 3", system-ui, sans-serif; }
@@ -21,7 +21,7 @@ h1, h2, h3, button, .brand { font-family: "Hanken Grotesk", system-ui, sans-seri
 h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); font-weight: 900; margin: 0.5rem 0 1rem; }
 h1 em { font-style: normal; color: var(--link); }
 h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin: 4rem 0 0.5rem; }
-/* .ui-heading setzt margin: 0 und gewinnt sonst gegen das h2-Element, daher eigene Klassenregel. */
+/* .ui-heading sets margin: 0 and would otherwise override the h2 element, hence this dedicated rule. */
 h2.ui-heading { margin: 4rem 0 0.75rem; }
 h3 { margin: 0 0 0.5rem; }
 a { color: var(--link); }
@@ -38,7 +38,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--fuchsia); outli
 :lang(zh-Hans) body, body:lang(zh-Hans) :is(h1, h2, h3, button) { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
 .badge { border: 2px dashed currentColor; padding: 0.15rem 0.75rem; font-weight: 700; }
 main { padding-bottom: 3rem; }
-/* Abstand oben, damit das Schaf auf den Karten Platz hat */
+/* Top margin so the sheep has room on the cards */
 [data-perch] { background: var(--surface); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--aqua); padding: 1.5rem; }
 .hero { margin-top: 3.5rem; padding: clamp(1.5rem, 5vw, 3rem); }
 .eyebrow { font-weight: 700; margin: 0; }
@@ -51,7 +51,7 @@ button:hover, button[aria-pressed="true"] { background: var(--aqua); color: var(
 footer { padding-block: 2rem 6rem; }
 canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 
-/* Sprachwahl im Header */
+/* Language picker in the header */
 .lang-picker { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; }
 .lang-picker select { font: inherit; font-weight: 700; padding: 0.3rem 2rem 0.3rem 0.6rem; border: 3px solid var(--border); background: var(--surface); color: var(--text); }
 .langs-fallback { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
