@@ -1,37 +1,40 @@
 # sheep.exe 🐑
 
-Desktop-Schaf für macOS, Windows und Linux: läuft, frisst, pupst, kackt und chillt auf Fenstern.
-Mit der Maus anfassen und woanders fallen lassen; es klettert an Fensterseiten und am
-Bildschirmrand, und ab und zu schubst es der kieks.me-Finger runter.
+Desktop sheep for macOS, Windows and Linux: it walks, eats, farts, poops and chills on your windows.
+Grab it with the mouse and drop it somewhere else. It climbs window sides and screen edges,
+and every now and then the kieks.me finger pushes it off.
 
-Befehle und Beenden: Tray- bzw. Menüleisten-Icon.
+Commands and quitting: tray or menu bar icon (menu labels are currently in German).
 
-## Installieren
+## Installation
 
-Pakete liegen auf der [Release-Seite](https://github.com/kieksme/kieks.me.sheep/releases).
-Sie sind noch nicht mit einem Herausgeber-Zertifikat signiert:
+Packages are available on the [releases page](https://github.com/kieksme/kieks.me.sheep/releases).
+They are not signed with a publisher certificate yet:
 
-- **macOS:** DMG öffnen, nach „Programme“ ziehen, einmal starten, dann unter
-  Systemeinstellungen → Datenschutz & Sicherheit „Dennoch öffnen“.
-- **Windows:** Installer starten, bei SmartScreen „Weitere Informationen → Trotzdem ausführen“.
-- **Linux:** `.deb` installieren oder AppImage ausführbar machen. Fenster werden nur unter X11
-  erkannt (unter Wayland nur XWayland-Fenster). Transparenz braucht einen Compositor.
+- **macOS:** open the DMG, drag the app to "Applications", start it once, then choose "Open Anyway"
+  under System Settings → Privacy & Security.
+- **Windows:** run the installer; in SmartScreen choose "More info → Run anyway".
+- **Linux:** install the `.deb` or make the AppImage executable. Windows are only detected on X11
+  (on Wayland only XWayland windows). Transparency needs a compositor.
 
-## Entwickeln
+Only download from the releases page above, since unsigned builds cannot prove their origin.
 
-Voraussetzungen: Node 22, pnpm, [Rust und die Tauri-Systempakete](https://v2.tauri.app/start/prerequisites/).
+## Development
+
+Requirements: Node 22, pnpm, [Rust and the Tauri system packages](https://v2.tauri.app/start/prerequisites/).
 
     pnpm install
-    pnpm start      # Entwicklungsmodus
-    pnpm build      # Pakete für die eigene Plattform
+    pnpm start      # development mode
+    pnpm build      # packages for your own platform
 
 ## Checks
 
     pnpm test && pnpm lint && pnpm typecheck && pnpm build:web && pnpm lint:rust && pnpm test:rust
 
-Commits nach Conventional Commits (Release Please).
+Commit messages, branch names and documentation are written in English.
+Commits follow Conventional Commits (Release Please).
 
-## Datenschutz und Sicherheit
+## Privacy and security
 
-Von anderen Fenstern werden nur Position, Größe und Sichtbarkeit gelesen, nie Titel oder Inhalte.
-Die Oberfläche hat eine strikte CSP und darf nur Events nutzen.
+Only the position, size and visibility of other windows are read, never titles or contents.
+The UI has a strict CSP and may only use events.

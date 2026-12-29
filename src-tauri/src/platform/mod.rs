@@ -1,5 +1,5 @@
-//! Alles, was das Betriebssystem braucht. Datensparsamkeit: pro Fenster werden nur Position und
-//! Größe (plus Sichtbarkeits-Flags) gelesen, nie Titel, App-Namen oder Inhalte.
+//! Everything that needs the operating system. Data minimisation: per window only position and
+//! size (plus visibility flags) are read, never titles, app names or contents.
 
 use serde::Serialize;
 

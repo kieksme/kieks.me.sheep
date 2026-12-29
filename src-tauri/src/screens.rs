@@ -1,6 +1,6 @@
-//! Gemeinsames Koordinatensystem für Fenster, Maus und Monitore.
-//! macOS rechnet in Punkten; Windows und X11 in physischen Pixeln, die durch die Skalierung des
-//! Hauptmonitors geteilt werden. Bei gemischten Skalierungen bleiben die Positionen so stimmig.
+//! Shared coordinate system for windows, cursor and monitors.
+//! macOS uses points; Windows and X11 use physical pixels, divided by the scale factor of the
+//! primary monitor. This keeps positions consistent with mixed scaling.
 
 use serde::Serialize;
 use tauri::{AppHandle, WebviewWindow};
@@ -11,19 +11,19 @@ use crate::platform::Rect;
 pub struct Screen {
     #[serde(flatten)]
     pub area: Rect,
-    /// CSS-Pixel je Einheit im Overlay dieses Monitors.
+    /// CSS pixels per unit in the overlay of this monitor.
     pub css: f64,
 }
 
 pub struct Units {
     pub screens: Vec<Screen>,
-    /// Teiler für Rohkoordinaten von Maus und Fenstern.
+    /// Divisor for raw cursor and window coordinates.
     pub factor: f64,
 }
 
-/// `raw` ist die Arbeitsfläche in physischen Pixeln, wie Tauri sie meldet.
+/// `raw` is the work area in physical pixels, as reported by Tauri.
 fn convert(raw: Rect, scale: f64, factor: f64, points: bool) -> Screen {
-    // macOS: Tauri multipliziert Punkte mit der Skalierung des jeweiligen Monitors
+    // macOS: Tauri multiplies points by the scale factor of each monitor
     let divisor = if points { scale } else { factor };
     Screen {
         area: Rect {
@@ -48,7 +48,7 @@ pub fn scale_down(rects: Vec<Rect>, factor: f64) -> Vec<Rect> {
         .collect()
 }
 
-/// Arbeitsflächen aller Monitore, der Hauptmonitor zuerst.
+/// Work areas of all monitors, primary monitor first.
 pub fn read(app: &AppHandle) -> Units {
     let points = cfg!(target_os = "macos");
     let primary = app.primary_monitor().ok().flatten();

@@ -19,15 +19,15 @@ impl Desktop {
 
     pub fn cursor(&self) -> Option<(f64, f64)> {
         let mut point = POINT::default();
-        // SAFETY: point ist gültig beschreibbar
+        // SAFETY: point is valid for writes
         unsafe { GetCursorPos(&mut point) }.ok()?;
         Some((point.x.into(), point.y.into()))
     }
 
-    /// Sichtbare Fenster in Z-Reihenfolge, das vorderste zuerst.
+    /// Visible windows in z-order, frontmost first.
     pub fn windows(&self) -> Result<Vec<Rect>, String> {
         let mut rects: Vec<Rect> = Vec::new();
-        // SAFETY: der Zeiger auf rects lebt während des synchronen Aufrufs
+        // SAFETY: the pointer to rects lives for the duration of the synchronous call
         unsafe { EnumWindows(Some(collect), LPARAM(&mut rects as *mut _ as isize)) }
             .map_err(|e| e.to_string())?;
         Ok(rects)
@@ -57,7 +57,7 @@ unsafe extern "system" fn collect(hwnd: HWND, data: LPARAM) -> BOOL {
     let rects = &mut *(data.0 as *mut Vec<Rect>);
     let mut process = 0;
     GetWindowThreadProcessId(hwnd, Some(&mut process));
-    // Eigene Overlays, unsichtbare und durchklickbare Fenster zählen nicht
+    // Our own overlays, invisible and click-through windows do not count
     let hidden = process == std::process::id()
         || !IsWindowVisible(hwnd).as_bool()
         || IsIconic(hwnd).as_bool()

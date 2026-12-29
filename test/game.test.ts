@@ -5,7 +5,7 @@ import type { World } from "../src/sheep.js";
 const screen = { x: 0, y: 0, width: 800, height: 600 };
 const world: World = { screens: [screen], platforms: [{ x: 0, y: 300, width: 800 }, { x: 0, y: 450, width: 800 }] };
 const away = { x: -1, y: -1 };
-const calm = () => 0.75; // immer „idle“
+const calm = () => 0.75; // always "idle"
 
 const standing = (): Game => ({
   ...createGame(screen, calm),
@@ -17,26 +17,26 @@ const run = (game: Game, seconds: number, cursor = away) => {
   return game;
 };
 
-describe("Drag and Drop", () => {
-  it("greift nur, wenn der Zeiger auf dem Schaf ist", () => {
+describe("drag and drop", () => {
+  it("grabs only when the cursor is on the sheep", () => {
     expect(grab(standing(), { x: 10, y: 10 }).grab).toBeNull();
     expect(hitSheep(standing().sheep, { x: 420, y: 280 })).toBe(true);
   });
-  it("folgt der Maus und fällt nach dem Loslassen auf die nächste Kante darunter", () => {
+  it("follows the cursor and drops onto the next edge below on release", () => {
     let game = grab(standing(), { x: 420, y: 280 });
     game = tick(game, world, 0.02, { x: 220, y: 360 }, calm);
     expect(game.sheep).toMatchObject({ x: 200, y: 380, action: "drag" });
     expect(run(release(game, world.screens), 2).sheep.y).toBe(450);
   });
-  it("holt das Schaf zurück, wenn es außerhalb losgelassen wird", () => {
+  it("brings the sheep back when released off screen", () => {
     let game = grab(standing(), { x: 420, y: 280 });
     game = tick(game, world, 0.02, { x: 2000, y: 2000 }, calm);
     expect(release(game, world.screens).sheep).toMatchObject({ x: 736, y: 600 });
   });
 });
 
-describe("Finger", () => {
-  it("schubst das Schaf vom Fenster auf die nächste Ebene", () => {
+describe("finger", () => {
+  it("pushes the sheep off the window down to the next level", () => {
     const poked = poke(standing(), () => 0.1);
     expect(poked.finger).not.toBeNull();
     const after = run(poked, 3);
@@ -44,18 +44,18 @@ describe("Finger", () => {
     expect(after.sheep.x).toBeGreaterThan(400);
     expect(after.finger).toBeNull();
   });
-  it("kommt von selbst, wenn die Zeit um ist", () => {
+  it("shows up on its own when the time is up", () => {
     expect(run({ ...standing(), nextPoke: 0.05 }, 0.1).finger).not.toBeNull();
   });
-  it("lässt das Schaf auf dem Boden von selbst in Ruhe", () => {
+  it("leaves the sheep alone on the floor", () => {
     const floor = { ...standing(), nextPoke: 0 };
     floor.sheep = { ...floor.sheep, y: 600 };
     expect(run(floor, 0.1).finger).toBeNull();
   });
 });
 
-describe("Häufchen", () => {
-  it("entsteht genau einmal pro Menüaktion", () => {
+describe("droppings", () => {
+  it("is created exactly once per menu action", () => {
     const game = run(act(standing(), "poop"), 1);
     expect(game.droppings).toHaveLength(1);
   });

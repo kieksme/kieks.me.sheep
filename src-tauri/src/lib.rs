@@ -13,7 +13,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindo
 use platform::{Desktop, Rect};
 use screens::{Screen, Units};
 
-/// Das erste Overlay hat sein `frame`-Abo angemeldet.
+/// The first overlay has subscribed to `frame`.
 #[derive(Default)]
 struct Ready(AtomicBool);
 
@@ -37,7 +37,7 @@ struct Frame {
 }
 
 const FRAME: Duration = Duration::from_millis(16);
-const WORLD_EVERY: u32 = 60; // Fenster und Bildschirme etwa einmal pro Sekunde
+const WORLD_EVERY: u32 = 60; // windows and screens about once per second
 const DOCK_EVERY: u32 = 300;
 
 fn label(index: usize) -> String {
@@ -49,7 +49,7 @@ fn ready(state: tauri::State<'_, Ready>) {
     state.0.store(true, Ordering::Relaxed);
 }
 
-/// Nur das Overlay `index` nimmt Klicks an, alle anderen lassen sie durch.
+/// Only the overlay `index` accepts clicks, all others let them pass through.
 #[tauri::command]
 fn set_interactive(app: AppHandle, index: Option<usize>) -> Result<(), String> {
     for (name, window) in app.webview_windows() {
@@ -87,7 +87,7 @@ fn create_overlay(app: &AppHandle, index: usize) -> tauri::Result<WebviewWindow>
     Ok(window)
 }
 
-/// Ein Overlay pro Monitor. Das erste bleibt bestehen, denn darin läuft die Simulation.
+/// One overlay per monitor. The first one is kept because it runs the simulation.
 fn sync_overlays(app: &AppHandle, units: &Units) -> tauri::Result<()> {
     for (index, screen) in units.screens.iter().enumerate() {
         let window = match app.get_webview_window(&label(index)) {
@@ -105,7 +105,7 @@ fn sync_overlays(app: &AppHandle, units: &Units) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Liefert dem Frontend Mausposition (jeden Frame) und Welt (jede Sekunde).
+/// Sends the frontend the cursor position (every frame) and the world (every second).
 fn watch(app: AppHandle, desktop: Desktop) {
     let mut tick = 0u32;
     let mut known: Vec<Screen> = Vec::new();
@@ -125,14 +125,14 @@ fn watch(app: AppHandle, desktop: Desktop) {
             factor = units.factor;
             if units.screens != known {
                 if let Err(error) = sync_overlays(&app, &units) {
-                    eprintln!("[schaf] Overlay-Aufbau fehlgeschlagen: {error}");
+                    eprintln!("[schaf] failed to set up overlays: {error}");
                 }
                 known = units.screens;
             }
             let windows = desktop.windows();
             let message = match &windows {
-                Ok(list) => format!("Fenster erkannt: {}", list.len()),
-                Err(error) => format!("Fenstererkennung fehlgeschlagen: {error}"),
+                Ok(list) => format!("windows detected: {}", list.len()),
+                Err(error) => format!("window detection failed: {error}"),
             };
             if message != status {
                 println!("[schaf] {message}");
@@ -153,7 +153,7 @@ fn watch(app: AppHandle, desktop: Desktop) {
                 y: y / factor,
             };
             if let Err(error) = app.emit_to(label(0), "frame", Frame { cursor, world }) {
-                eprintln!("[schaf] Meldung fehlgeschlagen: {error}");
+                eprintln!("[schaf] failed to send message: {error}");
             }
         }
     }
@@ -179,11 +179,11 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             "quit" => app.exit(0),
             name => {
                 if let Err(error) = app.emit_to(label(0), "command", name) {
-                    eprintln!("[schaf] Menübefehl fehlgeschlagen: {error}");
+                    eprintln!("[schaf] menu command failed: {error}");
                 }
             }
         });
-    // macOS zeigt in der Menüleiste Text, Windows und Linux brauchen ein Icon
+    // macOS shows text in the menu bar, Windows and Linux need an icon
     #[cfg(target_os = "macos")]
     let builder = builder.title("🐑");
     #[cfg(not(target_os = "macos"))]
@@ -196,7 +196,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
 }
 
 pub fn run() {
-    // Wayland kennt keine globalen Koordinaten, deshalb läuft die App dort über XWayland
+    // Wayland has no global coordinates, so the app runs through XWayland there
     #[cfg(target_os = "linux")]
     std::env::set_var("GDK_BACKEND", "x11");
 
@@ -214,5 +214,5 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("sheep konnte nicht starten");
+        .expect("sheep failed to start");
 }

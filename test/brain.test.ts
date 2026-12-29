@@ -12,14 +12,14 @@ const settle = (brain: Brain) => {
 };
 
 describe("brain", () => {
-  it("wartet, bis die Welt bekannt ist", () => {
+  it("waits until the world is known", () => {
     expect(frame(createBrain(), at(0, 0), 0.02).game).toBeNull();
   });
-  it("lässt das Schaf auf dem gemeldeten Fenster landen", () => {
+  it("lands the sheep on the reported window", () => {
     const brain = settle(frame(createBrain(), { cursor: { x: 0, y: 0 }, world }, 0.02, calm));
     expect(brain.game?.sheep.y).toBe(300);
   });
-  it("nimmt Klicks nur über dem Schaf an und lässt es ziehen", () => {
+  it("accepts clicks only over the sheep and lets it be dragged", () => {
     let brain = settle(frame(createBrain(), { cursor: { x: 0, y: 0 }, world }, 0.02, calm));
     expect(interactiveOverlay(brain)).toBeNull();
     const { x, y } = brain.game!.sheep;
@@ -29,7 +29,7 @@ describe("brain", () => {
     expect(brain.game?.sheep.action).toBe("drag");
     expect(command(brain, "release").game?.grab).toBeNull();
   });
-  it("kennt die Menübefehle und ignoriert Unbekanntes", () => {
+  it("handles menu commands and ignores unknown ones", () => {
     const brain = settle(frame(createBrain(), { cursor: { x: 0, y: 0 }, world }, 0.02, calm));
     expect(command(brain, "sleep").game?.sheep.action).toBe("sleep");
     expect(command(brain, "nix")).toBe(brain);

@@ -1,20 +1,20 @@
-/** Reine Simulationslogik ohne DOM/Electron, damit sie testbar ist. Alle Koordinaten sind global. */
+/** Pure simulation logic without DOM or Tauri, so it is testable. All coordinates are global. */
 export interface Platform { x: number; y: number; width: number }
 export interface Rect { x: number; y: number; width: number; height: number }
 export type Action = "walk" | "eat" | "poop" | "fart" | "sleep" | "idle" | "fall" | "drag" | "climb";
-/** Senkrechte Kante. `dir` ist die Blickrichtung des Schafs zur Wand. */
+/** Vertical edge. `dir` is the direction the sheep faces towards the wall. */
 export interface Wall { x: number; dir: 1 | -1; top: number; bottom: number; screen?: boolean }
 export interface Sheep {
-  x: number; // linke Kante
-  y: number; // Füße
+  x: number; // left edge
+  y: number; // feet
   dir: 1 | -1;
   action: Action;
   timer: number;
   vy: number;
   vx?: number;
-  /** Nach einem Schubser: Kanten bis zu dieser Höhe werden beim Fallen ignoriert. */
+  /** After a push: edges down to this height are ignored while falling. */
   skip?: number;
-  wall?: Wall; // nur beim Klettern
+  wall?: Wall; // only while climbing
 }
 export interface World { screens: Rect[]; platforms: Platform[]; walls?: Wall[]; dock?: Rect | null }
 export interface Dropping { x: number; y: number; vy: number; age: number }
@@ -23,17 +23,17 @@ export const SIZE = 64;
 const SPEED = 40; // px/s
 const GRAVITY = 900; // px/s²
 const CLIMB_SPEED = 30;
-const JUMP_SPEED = 220; // Hochspringen bis zur Unterkante eines Fensters
+const JUMP_SPEED = 220; // jump up to the bottom edge of a window
 const JUMP_REACH = 200;
 const CLIMB_CHANCE = 0.5;
 export const DOCK_HOP = -320; // px/s
 
 const spans = (s: Rect, x: number): boolean => x >= s.x && x <= s.x + s.width;
 
-/** Unterkante des Bildschirms, auf der etwas in Spalte x ab Höhe y landet. */
+/** Bottom edge of the screen on which something in column x, starting at height y, lands. */
 export function floorAt(x: number, y: number, screens: Rect[], dock?: Rect | null): number {
   const bottom = screenFloor(x, y, screens);
-  // Ein ausgefahrenes Dock hebt den Boden seines Bildschirms an
+  // A visible Dock raises the floor of its screen
   return dock && spans(dock, x) && bottom === dock.y + dock.height ? dock.y : bottom;
 }
 
@@ -44,24 +44,24 @@ function screenFloor(x: number, y: number, screens: Rect[]): number {
   return below.length ? Math.min(...below) : Math.max(...bottoms);
 }
 
-/** Höchste Fläche unter (oder genau an) den Füßen. */
+/** Highest surface below (or exactly at) the feet. */
 export function groundBelow(x: number, y: number, world: World, skip = -Infinity): number {
   const center = x + SIZE / 2;
   const hits = world.platforms
     .filter((p) => center >= p.x && center <= p.x + p.width && p.y >= y - 1 && p.y > skip + 1)
-    // Über der Kante muss das Schaf noch auf den Bildschirm passen
+    // The sheep still has to fit on the screen above the edge
     .filter((p) => world.screens.some((s) => spans(s, center) && p.y - SIZE >= s.y && p.y <= s.y + s.height))
     .map((p) => p.y);
   return Math.min(floorAt(center, y, world.screens, world.dock), ...hits);
 }
 
-/** Darf sich das Schaf in diese Richtung weiterbewegen? Verhindert das Laufen aus dem Bild. */
+/** May the sheep keep moving in this direction? Prevents walking off screen. */
 export function canMove(x: number, y: number, dir: number, screens: Rect[]): boolean {
   const lead = dir > 0 ? x + SIZE : x;
   return screens.some((s) => spans(s, lead) && y > s.y && y <= s.y + s.height + 1);
 }
 
-/** Der seitliche Bildschirmrand, vor dem das Schaf gerade steht. */
+/** The side screen edge the sheep is currently facing. */
 function screenEdge(s: Sheep, screens: Rect[]): Wall | undefined {
   const center = s.x + SIZE / 2;
   const screen = screens.find((r) => spans(r, center) && s.y > r.y && s.y <= r.y + r.height + 1);
@@ -79,7 +79,7 @@ export function pickAction(r: number): Action {
   return "poop";
 }
 
-/** Häufchen fallen wie das Schaf, wenn das Fenster unter ihnen verschwindet. */
+/** Droppings fall like the sheep when the window below them disappears. */
 export function stepDropping(d: Dropping, world: World, dt: number): Dropping {
   const ground = groundBelow(d.x - SIZE / 2, d.y, world);
   const age = d.age + dt;
@@ -88,7 +88,7 @@ export function stepDropping(d: Dropping, world: World, dt: number): Dropping {
   return { ...d, y: Math.min(ground, d.y + vy * dt), vy, age };
 }
 
-/** Fensterkante, die das Schaf beim Schritt von `from` nach `to` erreicht. */
+/** Window edge the sheep reaches on its step from `from` to `to`. */
 function wallAhead(from: number, to: number, y: number, dir: 1 | -1, walls: Wall[]): Wall | undefined {
   const lead = dir > 0 ? SIZE : 0;
   return walls.find(
@@ -106,14 +106,14 @@ function grabWall(s: Sheep, wall: Wall): Sheep {
 const letFall = (s: Sheep): Sheep => ({ ...s, action: "fall", wall: undefined, timer: 0, vy: 0, vx: 0 });
 
 function climb(s: Sheep, wall: Wall, world: World, dt: number): Sheep {
-  // Fensterwand neu suchen: Fenster können wandern oder verschwinden
+  // Look up the window wall again: windows can move or disappear
   const current = wall.screen
     ? wall
     : (world.walls ?? []).find((w) => w.dir === wall.dir && Math.abs(w.x - wall.x) < 2 && s.y > w.top - 2);
   if (!current) return letFall(s);
   const y = s.y - (s.y > current.bottom ? JUMP_SPEED : CLIMB_SPEED) * dt;
   if (current.screen) {
-    // Am Bildschirmrand geht es bis ganz oben, dann lässt es los
+    // At the screen edge it climbs to the very top, then lets go
     if (y - SIZE <= current.top) return letFall({ ...s, y: current.top + SIZE });
   } else if (y <= current.top) {
     const x = current.dir > 0 ? current.x : current.x - SIZE;
@@ -125,9 +125,9 @@ function climb(s: Sheep, wall: Wall, world: World, dt: number): Sheep {
 export function step(s: Sheep, world: World, dt: number, random: () => number = Math.random): Sheep {
   if (s.action === "climb" && s.wall) return climb(s, s.wall, world, dt);
   const ground = groundBelow(s.x, s.y, world, s.skip);
-  // Der Boden ist unter den Füßen nach oben gekommen (Dock): hochgeschubst werden
+  // The floor rose beneath the feet (Dock): get pushed up
   if (s.y > ground + 1) return { ...s, y: ground - 2, vy: DOCK_HOP, action: "fall", timer: 0 };
-  // Fenster weg, Kante überschritten oder geschubst: fliegen und fallen
+  // Window gone, edge passed or pushed: fly and fall
   if (s.y < ground - 1) {
     const vy = s.vy + GRAVITY * dt;
     const y = Math.min(ground, s.y + vy * dt);
