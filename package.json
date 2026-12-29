@@ -1,24 +1,31 @@
 {
-  "name": "schaf",
+  "name": "sheep",
   "version": "0.1.0",
-  "description": "Desktop-Schaf für macOS",
+  "description": "Desktop-Schaf für macOS, Windows und Linux",
   "private": true,
+  "packageManager": "pnpm@10.28.0",
   "type": "module",
-  "main": "dist/main.js",
   "scripts": {
-    "build": "tsc && cp src/index.html dist/",
-    "start": "pnpm build && electron .",
+    "build:web": "esbuild src/renderer.ts --bundle --format=esm --outdir=dist && cp src/index.html dist/",
+    "start": "tauri dev",
+    "build": "tauri build",
     "test": "vitest run --dir test",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "lint": "eslint .",
+    "lint:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^26.6.12",
-    "electron": "^45.8.2",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
   }
 }

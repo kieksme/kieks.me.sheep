@@ -4,8 +4,8 @@ import { step, type Sheep, type World } from "../src/sheep.js";
 import { toWalls } from "../src/windows.js";
 
 const screen = { x: 0, y: 0, width: 800, height: 600 };
-const window = { X: 300, Y: 300, Width: 300, Height: 200 };
-const walls = toWalls(JSON.stringify([window]));
+const window = { x: 300, y: 300, width: 300, height: 200 };
+const walls = toWalls([window]);
 const world: World = { screens: [screen], platforms: [{ x: 300, y: 300, width: 300 }], walls };
 const walking: Sheep = { x: 200, y: 600, dir: 1, action: "walk", timer: 100, vy: 0 };
 const yes = () => 0;
@@ -33,8 +33,8 @@ describe("Klettern", () => {
     expect(run(onWall, world, 2000, (s) => s.action === "fall").y).toBe(64);
   });
   it("ignoriert verdeckte Fensterseiten", () => {
-    const cover = { X: 250, Y: 250, Width: 100, Height: 400 };
-    expect(toWalls(JSON.stringify([cover, window])).filter((w) => w.top === 300)).toEqual([
+    const cover = { x: 250, y: 250, width: 100, height: 400 };
+    expect(toWalls([cover, window]).filter((w) => w.top === 300)).toEqual([
       { x: 600, dir: -1, top: 300, bottom: 500 },
     ]);
   });
