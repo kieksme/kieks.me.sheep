@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer } from "electron";
 
+// Schmale Brücke: nur diese drei Kanäle, kein direkter IPC-Zugriff für den Renderer
 contextBridge.exposeInMainWorld("schaf", {
-  on: (channel: "platforms" | "action", callback: (data: unknown) => void) =>
-    ipcRenderer.on(channel, (_event, data) => callback(data)),
+  onState: (callback: (state: unknown) => void) => ipcRenderer.on("state", (_event, state) => callback(state)),
+  grab: () => ipcRenderer.send("grab"),
+  release: () => ipcRenderer.send("release"),
 });

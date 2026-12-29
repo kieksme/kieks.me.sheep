@@ -1,75 +1,54 @@
-import { SIZE, step, stepDropping, type Action, type Dropping, type Platform, type Sheep, type World } from "./sheep.js";
+import { drawDropping, drawFinger, drawSheep } from "./draw.js";
+import type { Finger, Point } from "./game.js";
+import type { Dropping, Sheep } from "./sheep.js";
+
+interface State { sheep: Sheep; droppings: Dropping[]; finger: Finger | null; origin: Point }
 
 declare global {
   interface Window {
-    schaf?: { on(channel: "platforms" | "action", cb: (data: unknown) => void): void };
+    schaf?: { onState(cb: (state: unknown) => void): void; grab(): void; release(): void };
   }
 }
 
 const canvas = document.querySelector("canvas")!;
 const ctx = canvas.getContext("2d")!;
-const world: World = { width: innerWidth, floor: innerHeight, platforms: [] };
-let sheep: Sheep = { x: innerWidth / 2, y: 100, dir: 1, action: "fall", timer: 0, vy: 0 };
-let droppings: Dropping[] = [];
-let previous: Action = sheep.action;
-let last = performance.now();
+let holding = false;
 
-window.schaf?.on("platforms", (p) => (world.platforms = p as Platform[]));
-window.schaf?.on("action", (a) => (sheep = { ...sheep, action: a as Action, timer: 3 }));
-
-function circle(x: number, y: number, r: number, color: string): void {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
+function resize(): void {
+  canvas.width = innerWidth * devicePixelRatio;
+  canvas.height = innerHeight * devicePixelRatio;
+  canvas.style.width = `${innerWidth}px`;
+  canvas.style.height = `${innerHeight}px`;
 }
 
-function drawSheep(t: number): void {
-  const { x, y, dir, action } = sheep;
-  ctx.save();
-  ctx.translate(x + SIZE / 2, y);
-  ctx.scale(dir, 1);
-  const swing = action === "walk" ? Math.sin(t / 100) * 4 : 0;
-  ctx.fillStyle = "#333";
-  ctx.fillRect(-16 + swing, -16, 6, 16);
-  ctx.fillRect(10 - swing, -16, 6, 16);
-  for (const [cx, cy] of [[-16, -28], [-4, -36], [10, -34], [14, -24], [0, -22], [-12, -20]]) {
-    circle(cx, cy, 13, "#f4f1ea");
-  }
-  const headY = action === "eat" ? -10 + Math.sin(t / 120) * 2 : -38;
-  circle(24, headY, 11, "#333");
-  circle(27, headY - 3, 2.5, "#fff");
-  if (action === "eat") {
-    ctx.fillStyle = "#4a9d3f";
-    for (const gx of [28, 33, 38]) ctx.fillRect(gx, -7, 2, 7);
-  }
-  if (action === "fart") {
-    const puff = (t / 40) % 24;
-    ctx.globalAlpha = 1 - puff / 24;
-    circle(-34 - puff, -22, 7 + puff / 3, "#a8c66c");
-    ctx.globalAlpha = 1;
-  }
-  ctx.restore();
+function letGo(): void {
+  if (!holding) return;
+  holding = false;
+  canvas.style.cursor = "grab";
+  window.schaf?.release();
 }
 
-function frame(now: number): void {
-  const dt = Math.min((now - last) / 1000, 0.05);
-  last = now;
-  sheep = step(sheep, world, dt);
-  if (sheep.action === "poop" && previous !== "poop") {
-    droppings.push({ x: sheep.x + SIZE / 2 - sheep.dir * 26, y: sheep.y, vy: 0, age: 0 });
-  }
-  previous = sheep.action;
-
+window.schaf?.onState((data) => {
+  const { sheep, droppings, finger, origin } = data as State;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  droppings = droppings.map((d) => stepDropping(d, world, dt)).filter((d) => d.age <= 20);
-  for (const d of droppings) {
-    for (const [dx, dy] of [[-4, -3], [4, -3], [0, -8]]) circle(d.x + dx, d.y + dy, 4, "#5a3a22");
-  }
-  drawSheep(now);
-  requestAnimationFrame(frame);
-}
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, -origin.x * devicePixelRatio, -origin.y * devicePixelRatio);
+  for (const d of droppings) drawDropping(ctx, d);
+  drawSheep(ctx, sheep, performance.now());
+  if (finger) drawFinger(ctx, finger);
+});
 
-canvas.width = innerWidth;
-canvas.height = innerHeight;
-requestAnimationFrame(frame);
+// Der Main-Prozess lässt Klicks nur direkt über dem Schaf durch bis hierher
+addEventListener("mousedown", (event) => {
+  if (event.button !== 0) return;
+  holding = true;
+  canvas.style.cursor = "grabbing";
+  window.schaf?.grab();
+});
+addEventListener("mouseup", letGo);
+addEventListener("mousemove", (event) => {
+  if (event.buttons === 0) letGo(); // Sicherheitsnetz, falls mouseup verloren geht
+});
+addEventListener("resize", resize);
+canvas.style.cursor = "grab";
+resize();
