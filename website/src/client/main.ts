@@ -10,7 +10,7 @@ import { toWorld, type View } from "../world.js";
 const canvas = document.querySelector("canvas")!;
 const ctx = canvas.getContext("2d")!;
 const perches = [...document.querySelectorAll("[data-perch]")];
-// Sprachwahl: Der Dropdown springt direkt zur gewählten Sprachseite.
+// Language picker: the dropdown jumps directly to the selected language page.
 document.querySelector<HTMLSelectElement>("#lang")?.addEventListener("change", (event) => {
   location.href = (event.target as HTMLSelectElement).value;
 });
@@ -26,7 +26,7 @@ const world = () => toWorld(view(), perches.map((el) => el.getBoundingClientRect
 
 let game = createGame(world().screens[0]);
 let cursor: Point = { x: 0, y: 0 };
-// Wer weniger Bewegung möchte, startet mit pausiertem Schaf (WCAG 2.2.2 / 2.3.3).
+// Users who prefer less motion start with the sheep paused (WCAG 2.2.2 / 2.3.3).
 let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let last = performance.now();
 let clock = 0;
@@ -70,9 +70,9 @@ addEventListener("pointerdown", (event) => {
   if (event.button !== 0) return;
   cursor = point(event);
   if (!hitSheep(game.sheep, cursor)) return;
-  event.preventDefault(); // kein Textmarkieren beim Ziehen
+  event.preventDefault(); // no text selection while dragging
   game = grab(game, cursor);
-  setPaused(false); // sonst bliebe das Schaf nach dem Loslassen in der Luft hängen
+  setPaused(false); // otherwise the sheep would hang in the air after release
   document.body.style.cursor = "grabbing";
 });
 
@@ -89,7 +89,7 @@ for (const type of ["pointerup", "pointercancel", "blur"]) {
   });
 }
 
-// Touch: nur dann nicht scrollen, wenn der Finger auf dem Schaf liegt
+// Touch: only prevent scrolling while the finger is on the sheep
 addEventListener("touchstart", (event) => {
   if (hitSheep(game.sheep, point(event.touches[0]))) event.preventDefault();
 }, { passive: false });
@@ -98,7 +98,7 @@ document.querySelector(".controls")!.addEventListener("click", (event) => {
   const action = (event.target as Element).closest("button")?.dataset.action;
   if (!action) return;
   if (action === "pause") return setPaused(!paused);
-  setPaused(false); // wer klickt, will etwas sehen
+  setPaused(false); // whoever clicks wants to see something
   game = action === "poke" ? poke(game) : act(game, action as Action);
 });
 

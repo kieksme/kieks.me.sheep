@@ -1,4 +1,4 @@
 # Vendored: kieks.me.ui
 
-Tarballs aus `kieksme/kieks.me.ui` (Commit siehe `SOURCE.txt`). Erzeugt mit `scripts/vendor-ui.sh`.
-Lizenzen liegen in den Paketen (MIT für Tokens; Astro-Komponenten gemischt MIT/GPL-3, siehe `LICENSES.md` im Paket).
+Tarballs from `kieksme/kieks.me.ui` (commit: see `SOURCE.txt`). Generated with `scripts/vendor-ui.sh`.
+Licenses are included in the packages (MIT for the tokens; the Astro components are MIT/GPL-3, see `LICENSES.md` in the package).

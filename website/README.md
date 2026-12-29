@@ -1,27 +1,27 @@
-# Landingpage sheep.kieks.me
+# Landing page for sheep.kieks.me
 
-Statische Seite (Vite + TypeScript) für GitHub Pages.
+Static site (Astro + TypeScript) for GitHub Pages.
 
     pnpm install
     pnpm dev
     pnpm test && pnpm lint && pnpm typecheck && pnpm build
 
-Die Schaf-Simulation wird direkt aus `../src/{sheep,game,draw}.ts` der App importiert.
+The sheep simulation is imported directly from the app's `../src/{sheep,game,draw}.ts`.
 
-## Sprachen
+## Languages
 
-DE (`/`), EN, FR, ES und vereinfachtes Chinesisch (`/zh/`). Vorlage: `index.html`, Texte: `i18n/<sprache>.ts`.
-Neue Texte zuerst in `i18n/de.ts`; fehlt ein Schlüssel in einer Übersetzung, schlägt der Typecheck fehl.
+DE (`/`), EN (`/en/`), FR (`/fr/`), ES (`/es/`) and Simplified Chinese (`/zh/`). Template: `src/components/Page.astro`, texts: `i18n/<locale>.ts`.
+Add new texts to `i18n/de.ts` first. If a key is missing in a translation, the test and typecheck fail.
 
 ## Downloads
 
-Die Links in `src/components/Page.astro` zeigen auf die Dateien des Releases `v1.0.0`. Bei einem neuen Release `VERSION` und `RELEASE` dort anpassen.
+The links in `src/components/Page.astro` point to the files of release `v1.0.0`. For a new release, update `VERSION` and `RELEASE` there.
 
-## Einmalig einrichten (Admin)
+## One-time setup (admin)
 
-1. Settings → Pages → Source: **GitHub Actions**, Custom domain: `sheep.kieks.me`, **Enforce HTTPS**.
-2. Cloudflare (Zone `kieks.me`): `CNAME sheep → kieksme.github.io`, Proxy **aus** (DNS only).
-3. Empfohlen: `kieks.me` in den GitHub-Organisationseinstellungen unter Pages verifizieren
-   (schützt vor Subdomain-Takeover).
+1. Settings → Pages → Source: **GitHub Actions**, custom domain: `sheep.kieks.me`, **Enforce HTTPS**.
+2. Cloudflare (zone `kieks.me`): `CNAME sheep → kieksme.github.io`, proxy **off** (DNS only).
+3. Recommended: verify `kieks.me` under the GitHub organization's Pages settings
+   (protects against subdomain takeover).
 
-Die Domain kommt aus den Repo-Einstellungen; eine `CNAME`-Datei wird bei Actions-Deployments ignoriert.
+The domain comes from the repository settings. A `CNAME` file is ignored for Actions deployments.

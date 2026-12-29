@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prüft das fertige Build: je Sprache eine Seite mit richtigem lang, hreflang-Links und ohne Requests an Dritte.
+// Checks the finished build: one page per language with the correct lang, hreflang links and no requests to third parties.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -13,7 +13,7 @@ for (const [file, lang] of Object.entries(pages)) {
   if (!html.includes(`<html lang="${lang}">`)) problems.push(`${file}: lang fehlt oder falsch`);
   const alternates = (html.match(/hreflang="[^"]+"/g) ?? []).length;
   if (alternates < 6) problems.push(`${file}: zu wenige hreflang-Links (${alternates})`);
-  // Geladene Ressourcen (src und <link>) müssen von uns kommen. Links zu Downloads sind Navigation und dürfen extern sein.
+  // Loaded resources (src and <link>) must come from us. Download links are navigation and may point externally.
   for (const match of html.matchAll(/<(?:script|img)[^>]*\ssrc="(https?:\/\/[^"]+)"|<link[^>]*href="(https?:\/\/[^"]+)"/g)) {
     const url = match[1] ?? match[2];
     if (!/^https:\/\/(sheep\.kieks\.me|kieks\.me)\b/.test(url)) problems.push(`${file}: Fremdressource ${url}`);

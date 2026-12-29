@@ -1,11 +1,11 @@
 /**
- * Übersetzt die Seite in die Welt der Schaf-Simulation: Der sichtbare Ausschnitt ist der
- * „Bildschirm“, die Karten sind die „Fenster“. Alles in Dokumentkoordinaten.
+ * Maps the page into the sheep simulation's world: the visible viewport is the
+ * "screen", the cards are the "windows". Everything in document coordinates.
  */
 import type { Platform, Rect, Wall, World } from "../../src/sheep.js";
 
 export interface View { scrollX: number; scrollY: number; width: number; height: number }
-/** Wie `DOMRect`: relativ zum sichtbaren Ausschnitt. */
+/** Like `DOMRect`: relative to the visible viewport. */
 export interface Box { left: number; top: number; width: number; height: number }
 
 export function toWorld(view: View, boxes: Box[]): World & { screens: Rect[] } {

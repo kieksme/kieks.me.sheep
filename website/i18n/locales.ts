@@ -11,7 +11,7 @@ export interface Locale { code: string; path: string; ogLocale: string; label: s
 const PRIVACY_DE = "https://kieks.me/datenschutz";
 const PRIVACY_EN = "https://kieks.me/en/privacy";
 
-/** Deutsch liegt auf `/`, jede weitere Sprache in einem eigenen Ordner. */
+/** German lives at `/`, every other language in its own folder. */
 export const LOCALES: Locale[] = [
   { code: "de", path: "/", ogLocale: "de_DE", label: "Deutsch", privacy: PRIVACY_DE, messages: de },
   { code: "en", path: "/en/", ogLocale: "en_US", label: "English", privacy: PRIVACY_EN, messages: en },
@@ -22,6 +22,6 @@ export const LOCALES: Locale[] = [
 
 export const localeByCode = (code: string): Locale => {
   const locale = LOCALES.find((l) => l.code === code);
-  if (!locale) throw new Error(`Unbekannte Sprache: ${code}`);
+  if (!locale) throw new Error(`Unknown locale: ${code}`);
   return locale;
 };

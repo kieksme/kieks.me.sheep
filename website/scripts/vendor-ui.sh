@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Baut die Pakete @kieksme/kieksme-tokens und @kieksme/kieksme-astro aus einem festen Commit
-# von kieksme/kieks.me.ui und legt die Tarballs in vendor/ ab. Nur neu ausführen, wenn der SHA sich ändert.
+# Builds the packages @kieksme/kieksme-tokens and @kieksme/kieksme-astro from a pinned commit
+# of kieksme/kieks.me.ui and writes the tarballs to vendor/. Only re-run when the SHA changes.
 set -euo pipefail
 UI_SHA=aaa9166be1b0fba0dbbf3dae2ab84b05be820d58
 OUT="$(cd "$(dirname "$0")/.." && pwd)/vendor"
