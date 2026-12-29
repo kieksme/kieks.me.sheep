@@ -1,50 +1,24 @@
 import type { Platform, Wall } from "./sheep.js";
 
-/**
- * JXA-Skript: liefert Position und Größe sichtbarer Fenster, das vorderste zuerst.
- * Greift pro Fenster nur auf Ebene und Bounds zu, nie auf Titel oder App-Namen
- * (Datensparsamkeit). Deshalb wird die Liste nicht als Ganzes entpackt.
- */
-export const WINDOW_SCRIPT = `
-ObjC.import('CoreGraphics');
-const list = ObjC.castRefToObject($.CGWindowListCopyWindowInfo(17, 0));
-const bounds = [];
-for (let i = 0; i < list.count; i++) {
-  const w = list.objectAtIndex(i);
-  if (ObjC.unwrap(w.objectForKey('kCGWindowLayer')) === 0) {
-    bounds.push(ObjC.deepUnwrap(w.objectForKey('kCGWindowBounds')));
-  }
-}
-JSON.stringify(bounds);
-`;
-
-interface Bounds { X: number; Y: number; Width: number; Height: number }
+/** Fensterrechtecke kommen vom Rust-Backend, das vorderste zuerst. Nur Position und Größe. */
+export interface Bounds { x: number; y: number; width: number; height: number }
 
 type Segment = [left: number, right: number];
 
 const MIN_SEGMENT = 32;
 
-const parse = (json: string): Bounds[] => {
-  try {
-    const windows: unknown = JSON.parse(json);
-    return Array.isArray(windows) ? (windows as Bounds[]) : [];
-  } catch {
-    return [];
-  }
-};
-
-const walkable = (b: Bounds): boolean => b.Width >= 200 && b.Height >= 100;
+const walkable = (b: Bounds): boolean => b.width >= 200 && b.height >= 100;
 
 /** Schneidet aus den Kantenstücken alles heraus, was ein davor liegendes Fenster verdeckt. */
 function uncovered(segments: Segment[], y: number, front: Bounds[]): Segment[] {
   return front
-    .filter((f) => y >= f.Y && y < f.Y + f.Height)
+    .filter((f) => y >= f.y && y < f.y + f.height)
     .reduce(
       (rest, f) =>
         rest.flatMap(([left, right]): Segment[] => {
           const cut: Segment[] = [
-            [left, Math.min(right, f.X)],
-            [Math.max(left, f.X + f.Width), right],
+            [left, Math.min(right, f.x)],
+            [Math.max(left, f.x + f.width), right],
           ];
           return cut.filter(([a, b]) => b > a);
         }),
@@ -53,28 +27,26 @@ function uncovered(segments: Segment[], y: number, front: Bounds[]): Segment[] {
 }
 
 /** Wandelt Fenster-Bounds (vorne → hinten) in die sichtbaren, begehbaren Oberkanten um. */
-export function toPlatforms(json: string): Platform[] {
-  const windows = parse(json);
+export function toPlatforms(windows: Bounds[]): Platform[] {
   return windows.flatMap((b, i) => {
     if (!walkable(b)) return [];
-    return uncovered([[b.X, b.X + b.Width]], b.Y, windows.slice(0, i))
+    return uncovered([[b.x, b.x + b.width]], b.y, windows.slice(0, i))
       .filter(([left, right]) => right - left >= MIN_SEGMENT)
-      .map(([left, right]) => ({ x: left, y: b.Y, width: right - left }));
+      .map(([left, right]) => ({ x: left, y: b.y, width: right - left }));
   });
 }
 
 /** Sichtbare Seitenkanten zum Hochklettern. Verdeckt ist auch hier gleich unbegehbar. */
-export function toWalls(json: string): Wall[] {
-  const windows = parse(json);
+export function toWalls(windows: Bounds[]): Wall[] {
   return windows.flatMap((b, i) => {
     if (!walkable(b)) return [];
-    const sides = [{ x: b.X, dir: 1 as const }, { x: b.X + b.Width, dir: -1 as const }];
+    const sides = [{ x: b.x, dir: 1 as const }, { x: b.x + b.width, dir: -1 as const }];
     return sides.flatMap(({ x, dir }) => {
-      const front = windows.slice(0, i).filter((f) => x >= f.X && x <= f.X + f.Width);
+      const front = windows.slice(0, i).filter((f) => x >= f.x && x <= f.x + f.width);
       // Nur durchgehend ab Oberkante: dort muss das Schaf oben ankommen
-      let bottom = b.Y + b.Height;
-      for (const f of front) if (f.Y + f.Height > b.Y) bottom = Math.min(bottom, f.Y);
-      return bottom - b.Y >= MIN_SEGMENT ? [{ x, dir, top: b.Y, bottom }] : [];
+      let bottom = b.y + b.height;
+      for (const f of front) if (f.y + f.height > b.y) bottom = Math.min(bottom, f.y);
+      return bottom - b.y >= MIN_SEGMENT ? [{ x, dir, top: b.y, bottom }] : [];
     });
   });
 }

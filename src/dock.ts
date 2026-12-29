@@ -1,13 +1,12 @@
 /**
- * Automatisch ausgeblendetes Dock. macOS meldet nicht ohne Bedienungshilfen-Rechte, wo es gerade ist,
- * deshalb wird es aus Mausposition und Kachelgröße geschätzt. Ein dauerhaft sichtbares Dock steckt
- * schon in der Arbeitsfläche und braucht das nicht.
+ * Automatisch ausgeblendetes Dock (nur macOS). macOS meldet ohne Bedienungshilfen-Rechte nicht,
+ * wo es gerade ist, deshalb wird es aus Mausposition und Kachelgröße geschätzt. Ein dauerhaft
+ * sichtbares Dock steckt schon in der Arbeitsfläche und braucht das nicht.
  */
-import { execFile } from "node:child_process";
+import type { Point } from "./game.js";
 import type { Rect } from "./sheep.js";
 
 export interface DockSettings { height: number }
-interface Point { x: number; y: number }
 
 const PADDING = 20; // Rand um die Kacheln
 
@@ -16,15 +15,6 @@ export function parseDock(autohide: string, orientation: string, tilesize: strin
   if (autohide !== "1" || (orientation !== "" && orientation !== "bottom")) return null;
   return { height: (Number(tilesize) || 48) + PADDING };
 }
-
-const read = (key: string) =>
-  new Promise<string>((resolve) => {
-    // Fehlender Schlüssel heißt: macOS-Standard
-    execFile("defaults", ["read", "com.apple.dock", key], { timeout: 5000 }, (error, stdout) =>
-      resolve(error ? "" : stdout.trim()));
-  });
-
-export const readDock = () => Promise.all([read("autohide"), read("orientation"), read("tilesize")]);
 
 /** Das Dock fährt am unteren Rand aus und bleibt, solange die Maus darüber ist. */
 export function dockRect(previous: Rect | null, cursor: Point, screens: Rect[], settings: DockSettings | null): Rect | null {
