@@ -19,7 +19,7 @@
   "dependencies": {
     "@kieksme/kieksme-astro": "file:vendor/kieksme-kieksme-astro-0.6.1.tgz",
     "@kieksme/kieksme-tokens": "file:vendor/kieksme-kieksme-tokens-0.6.1.tgz",
-    "astro": "7.2.10"
+    "astro": "7.4.7"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
