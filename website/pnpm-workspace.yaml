@@ -1,0 +1,4 @@
+# Eigenständiges Projekt: verhindert, dass pnpm den Root-Workspace der App benutzt.
+onlyBuiltDependencies:
+  - esbuild
+minimumReleaseAge: 1440
