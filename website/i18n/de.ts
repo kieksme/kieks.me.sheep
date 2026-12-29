@@ -5,7 +5,7 @@ export const de = {
   ogDescription: "Läuft auf deinen Fenstern rum. Macht Schaf-Sachen. Mehr nicht.",
   wip: "noch in Arbeit",
   eyebrow: "sheep.exe · Desktop-Schaf für macOS (Apple Silicon)",
-  headline: "Dein Desktop, aber mit <em>Schaf</em>.",
+  headline: "Dein Desktop,<br> aber mit <em>Schaf</em>.",
   intro: "Es läuft auf deinen Fensterkanten rum, frisst, pennt und benimmt sich daneben. Produktivität? Kennt es nicht. No cap.",
   hint: "Das da unten ist echt: pack es mit der Maus (oder dem Finger) und wirf es irgendwo ab.",
   controls: "Schaf steuern",

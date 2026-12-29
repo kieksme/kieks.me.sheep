@@ -1,18 +1,18 @@
 /* Colors and fonts from brand.kieks.me; fonts are self-hosted (no Google Fonts requests). */
 :root {
   --navy: #1e2a45; --fuchsia: #ff008f; --aqua: #00ffdc;
-  --bg: #f4f5f9; --surface: #fff; --text: var(--navy); --ink: var(--navy); --link: #c8006f; --border: var(--navy);
+  --bg: #f4f5f9; --surface: #fff; --text: var(--navy); --ink: var(--navy); --link: #c8006f; --border: var(--navy); --button-bg: #fff;
   color-scheme: light dark;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 /* Dark: via the toggle (data-theme) or, without the attribute, the system setting. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: #4a5068; --link: #ff4fb0; --border: #5a6179;
+  :root:not([data-theme]) { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: transparent; --link: #ff4fb0; --border: transparent; --button-bg: #323747;
     /* The ui components read --text-primary and --surface; without these overrides they stay navy in dark mode. */
     --text-primary: #f4f5f9; --text-secondary: #b8bdd0; --text-link: #ff4fb0; }
 }
-:root[data-theme="dark"] { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: #4a5068; --link: #ff4fb0; --border: #5a6179;
+:root[data-theme="dark"] { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: transparent; --link: #ff4fb0; --border: transparent; --button-bg: #323747;
     /* The ui components read --text-primary and --surface; without these overrides they stay navy in dark mode. */
     --text-primary: #f4f5f9; --text-secondary: #b8bdd0; --text-link: #ff4fb0; }
 * { box-sizing: border-box; }
@@ -43,7 +43,9 @@ main { padding-bottom: 3rem; }
 .hero { margin-top: 3.5rem; padding: clamp(1.5rem, 5vw, 3rem); }
 .eyebrow { font-weight: 700; margin: 0; }
 .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-button { font-weight: 800; font-size: 1rem; padding: 0.6rem 1rem; border: 3px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+/* Im Dark Mode ohne Rahmen: die Buttons bekommen eine eigene, etwas hellere Fläche. */
+.ui-button-secondary { background: var(--button-bg); }
+button { font-weight: 800; font-size: 1rem; padding: 0.6rem 1rem; border: 3px solid var(--border); background: var(--button-bg); color: var(--text); cursor: pointer; }
 button:hover, button[aria-pressed="true"] { background: var(--aqua); color: var(--navy); }
 .grid { list-style: none; padding: 0; margin: 4rem 0 0; display: grid; gap: 4rem 2rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
 .cta { margin-top: 5rem; }
