@@ -164,13 +164,13 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(
         app,
         &[
-            &item("fart", "Pupsen")?,
-            &item("poop", "Kacken")?,
-            &item("eat", "Fressen")?,
-            &item("sleep", "Schlafen")?,
-            &item("poke", "Anpieksen")?,
+            &item("fart", "Fart")?,
+            &item("poop", "Poop")?,
+            &item("eat", "Eat")?,
+            &item("sleep", "Sleep")?,
+            &item("poke", "Poke")?,
             &PredefinedMenuItem::separator(app)?,
-            &item("quit", "Beenden")?,
+            &item("quit", "Quit")?,
         ],
     )?;
     let builder = TrayIconBuilder::new()

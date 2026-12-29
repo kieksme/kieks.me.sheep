@@ -4,7 +4,7 @@ Desktop sheep for macOS, Windows and Linux: it walks, eats, farts, poops and chi
 Grab it with the mouse and drop it somewhere else. It climbs window sides and screen edges,
 and every now and then the kieks.me finger pushes it off.
 
-Commands and quitting: tray or menu bar icon (menu labels are currently in German).
+Commands and quitting: tray or menu bar icon.
 
 ## Installation
 
