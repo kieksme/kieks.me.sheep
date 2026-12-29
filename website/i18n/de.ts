@@ -40,6 +40,8 @@ export const de = {
   dlLinux: "Linux (AppImage)",
   dlNote: "Unsigniert: Beim ersten Start auf macOS unter Systemeinstellungen → Datenschutz & Sicherheit „Dennoch öffnen“ wählen. Unter Windows bei SmartScreen „Weitere Informationen → Trotzdem ausführen“.",
   dlAll: "Alle Dateien auf GitHub",
+  themeLight: "Hellmodus aktivieren",
+  themeDark: "Dunkelmodus aktivieren",
 };
 
 export type Messages = typeof de;

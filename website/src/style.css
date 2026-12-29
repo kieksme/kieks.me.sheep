@@ -4,11 +4,17 @@
   --bg: #f4f5f9; --surface: #fff; --text: var(--navy); --ink: var(--navy); --link: #c8006f; --border: var(--navy);
   color-scheme: light dark;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+/* Dunkel: per Umschalter (data-theme) oder, ohne Attribut, nach Systemeinstellung. */
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: #f4f5f9; --link: #ff4fb0; --border: #f4f5f9;
+  :root:not([data-theme]) { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: #f4f5f9; --link: #ff4fb0; --border: #f4f5f9;
     /* Die ui-Komponenten lesen --text-primary und --surface; ohne Override bleiben sie im Dark Mode navy. */
     --text-primary: #f4f5f9; --text-secondary: #b8bdd0; --text-link: #ff4fb0; }
 }
+:root[data-theme="dark"] { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: #f4f5f9; --link: #ff4fb0; --border: #f4f5f9;
+    /* Die ui-Komponenten lesen --text-primary und --surface; ohne Override bleiben sie im Dark Mode navy. */
+    --text-primary: #f4f5f9; --text-secondary: #b8bdd0; --text-link: #ff4fb0; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 1.0625rem/1.6 "Source Sans 3", system-ui, sans-serif; }
 h1, h2, h3, button, .brand { font-family: "Hanken Grotesk", system-ui, sans-serif; line-height: 1.15; }

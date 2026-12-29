@@ -41,4 +41,6 @@ export const en: Messages = {
   dlLinux: "Linux (AppImage)",
   dlNote: "Unsigned: on first launch on macOS, go to System Settings → Privacy & Security and choose „Open Anyway“. On Windows, SmartScreen: „More info → Run anyway“.",
   dlAll: "All files on GitHub",
+  themeLight: "Switch to light mode",
+  themeDark: "Switch to dark mode",
 };
