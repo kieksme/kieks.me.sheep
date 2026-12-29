@@ -49,11 +49,11 @@ jobs:
         with:
           workspaces: src-tauri
       - run: pnpm install --frozen-lockfile
-      # Tauri bettet das Frontend beim Kompilieren ein, deshalb zuerst bauen
+      # Tauri embeds the frontend at compile time, so build it first
       - run: pnpm build:web
       - run: pnpm lint:rust
       - run: pnpm test:rust
-      # Installierbare Pakete als Workflow-Artefakt zum Testen
+      # Installable packages as workflow artifacts for testing
       - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         with:
           uploadWorkflowArtifacts: true

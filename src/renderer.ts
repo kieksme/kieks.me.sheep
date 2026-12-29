@@ -34,7 +34,7 @@ function draw({ sheep, droppings, finger, screens }: State): void {
   if (finger) drawFinger(ctx, finger);
 }
 
-/** Nur das erste Overlay simuliert und verteilt den Zustand an alle. */
+/** Only the first overlay simulates and broadcasts the state to all of them. */
 async function runBrain(): Promise<void> {
   let brain = createBrain();
   let interactive: number | null = null;
@@ -47,7 +47,7 @@ async function runBrain(): Promise<void> {
     last = now;
     if (!brain.game) return;
     const wanted = interactiveOverlay(brain);
-    // Während des Ziehens nichts umschalten, sonst geht das Loslassen verloren
+    // Do not switch while dragging, otherwise the release gets lost
     if (!brain.game.grab && wanted !== interactive) {
       interactive = wanted;
       invoke("set_interactive", { index: wanted }).catch(fail);
@@ -55,7 +55,7 @@ async function runBrain(): Promise<void> {
     const { sheep, droppings, finger } = brain.game;
     emit("state", { sheep, droppings, finger, screens: brain.screens } satisfies State).catch(fail);
   });
-  // Ab jetzt darf Rust Bildschirme und Fenster schicken
+  // From now on Rust may send screens and windows
   await invoke("ready");
 }
 
@@ -70,7 +70,7 @@ function letGo(): void {
   send("release");
 }
 
-// Rust lässt Klicks nur direkt über dem Schaf bis hierher durch
+// Rust only lets clicks reach this point directly above the sheep
 addEventListener("mousedown", (event) => {
   if (event.button !== 0) return;
   holding = true;
@@ -79,7 +79,7 @@ addEventListener("mousedown", (event) => {
 });
 addEventListener("mouseup", letGo);
 addEventListener("mousemove", (event) => {
-  if (event.buttons === 0) letGo(); // Sicherheitsnetz, falls mouseup verloren geht
+  if (event.buttons === 0) letGo(); // safety net in case mouseup gets lost
 });
 addEventListener("resize", resize);
 canvas.style.cursor = "grab";

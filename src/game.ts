@@ -1,4 +1,4 @@
-/** Spielzustand: Ziehen, Schubsen mit dem Finger, Häufchen. Ohne Electron, damit testbar. */
+/** Game state: dragging, finger pokes, droppings. Free of Tauri, so it is testable. */
 import { floorAt, SIZE, step, stepDropping, type Action, type Dropping, type Rect, type Sheep, type World } from "./sheep.js";
 
 export interface Point { x: number; y: number }
@@ -8,10 +8,10 @@ export interface Game {
   droppings: Dropping[];
   finger: Finger | null;
   nextPoke: number;
-  grab: Point | null; // Abstand Mauszeiger → Schaf beim Anfassen
+  grab: Point | null; // offset cursor → sheep when grabbed
 }
 
-export const POKE_CONTACT = 0.6; // s bis zur Berührung
+export const POKE_CONTACT = 0.6; // s until contact
 export const POKE_END = 1.2;
 const DROPPING_LIFE = 20;
 
@@ -49,13 +49,13 @@ export function grab(game: Game, cursor: Point): Game {
   };
 }
 
-/** Loslassen: Das Schaf fällt von hier auf die nächste Kante darunter. */
+/** Release: the sheep falls from here onto the next edge below. */
 export function release(game: Game, screens: Rect[]): Game {
   if (!game.grab) return game;
   const { x, y } = game.sheep;
   const distance = (s: Rect) =>
     Math.hypot(Math.max(s.x - x, 0, x - (s.x + s.width)), Math.max(s.y - y, 0, y - (s.y + s.height)));
-  // Außerhalb aller Bildschirme losgelassen: in den nächstgelegenen zurückholen
+  // Released outside all screens: bring it back to the nearest one
   const s = screens.reduce((a, b) => (distance(b) < distance(a) ? b : a));
   const sheep: Sheep = {
     ...game.sheep,
@@ -67,7 +67,7 @@ export function release(game: Game, screens: Rect[]): Game {
   return { ...game, sheep, grab: null };
 }
 
-/** Menüaktion, z. B. „Schlafen“. */
+/** Menu action, e.g. sleep. */
 export function act(game: Game, action: Action): Game {
   if (!standing(game.sheep)) return game;
   const sheep: Sheep = { ...game.sheep, action, timer: action === "sleep" ? 8 : 3 };
@@ -103,7 +103,7 @@ export function tick(game: Game, world: World, dt: number, cursor: Point, random
   } else {
     next = { ...next, nextPoke: next.nextPoke - dt };
     const { x, y } = next.sheep;
-    // Von selbst nur anpieksen, wenn das Schaf auf einem Fenster steht
+    // Only poke on its own while the sheep stands on a window
     if (next.nextPoke <= 0 && y < floorAt(x + SIZE / 2, y, world.screens, world.dock) - 1
       && standing(next.sheep)) next = poke(next, random);
   }

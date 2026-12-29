@@ -1,22 +1,22 @@
 /**
- * Automatisch ausgeblendetes Dock (nur macOS). macOS meldet ohne Bedienungshilfen-Rechte nicht,
- * wo es gerade ist, deshalb wird es aus Mausposition und Kachelgröße geschätzt. Ein dauerhaft
- * sichtbares Dock steckt schon in der Arbeitsfläche und braucht das nicht.
+ * Auto-hidden Dock (macOS only). Without accessibility permission macOS does not report
+ * where it is, so it is estimated from the cursor position and tile size. A permanently
+ * visible Dock is already part of the work area and does not need this.
  */
 import type { Point } from "./game.js";
 import type { Rect } from "./sheep.js";
 
 export interface DockSettings { height: number }
 
-const PADDING = 20; // Rand um die Kacheln
+const PADDING = 20; // margin around the tiles
 
-/** Nur ein automatisch ausgeblendetes Dock am unteren Rand zählt. */
+/** Only an auto-hidden Dock at the bottom edge counts. */
 export function parseDock(autohide: string, orientation: string, tilesize: string): DockSettings | null {
   if (autohide !== "1" || (orientation !== "" && orientation !== "bottom")) return null;
   return { height: (Number(tilesize) || 48) + PADDING };
 }
 
-/** Das Dock fährt am unteren Rand aus und bleibt, solange die Maus darüber ist. */
+/** The Dock slides out at the bottom edge and stays while the cursor is over it. */
 export function dockRect(previous: Rect | null, cursor: Point, screens: Rect[], settings: DockSettings | null): Rect | null {
   if (!settings) return null;
   const screen = screens.find(

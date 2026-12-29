@@ -1,4 +1,4 @@
-//! X11 (unter Wayland via XWayland: dann sind nur XWayland-Fenster sichtbar).
+//! X11 (on Wayland via XWayland: only XWayland windows are visible then).
 
 use x11rb::connection::Connection;
 use x11rb::protocol::xproto::{AtomEnum, ConnectionExt, Window};
@@ -60,7 +60,7 @@ impl Desktop {
             .unwrap_or_default()
     }
 
-    /// Fenster der aktuellen Arbeitsfläche, das vorderste zuerst.
+    /// Windows on the current workspace, frontmost first.
     pub fn windows(&self) -> Result<Vec<Rect>, String> {
         let a = &self.atoms;
         let current = self.values(self.root, a._NET_CURRENT_DESKTOP);
@@ -86,7 +86,7 @@ impl Desktop {
             .collect())
     }
 
-    /// Außenmaße inklusive Titelleiste. Fenster, die inzwischen weg sind, fallen raus.
+    /// Outer bounds including the title bar. Windows that are gone by now are dropped.
     fn frame(&self, window: Window) -> Option<Rect> {
         let size = self.connection.get_geometry(window).ok()?.reply().ok()?;
         let origin = self

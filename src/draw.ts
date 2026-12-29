@@ -1,4 +1,4 @@
-/** Selbst gezeichnete Grafiken. Der Finger ist der Pfad aus dem kieks.me-Logo. */
+/** Hand-drawn graphics. The finger is the path from the kieks.me logo. */
 import { POKE_CONTACT, POKE_END, type Finger } from "./game.js";
 import { SIZE, type Dropping, type Sheep } from "./sheep.js";
 
@@ -7,7 +7,7 @@ type Ctx = CanvasRenderingContext2D;
 const WOOL = "#f4f1ea";
 const DARK = "#333";
 
-// Quelle: brand.kieks.me/logos/kieks.me-single-circle.svg (nur der Finger)
+// Source: brand.kieks.me/logos/kieks.me-single-circle.svg (finger only)
 const FINGER_PATH =
   "M183.929 64.4852C185.554 64.2558 187.176 64.0837 188.793 63.9613C190.039 63.6782 191.304 63.444 192.587 63.2629L401.677 33.7462C426.936 30.1807 450.201 47.856 453.733 73.1031C457.266 98.3501 439.752 121.782 414.494 125.348L301.705 141.27C306.204 147.306 309.295 154.528 310.412 162.509C312.291 175.938 308.214 188.853 300.185 198.539C310.561 205.626 318.024 216.913 319.903 230.342C321.782 243.771 317.705 256.687 309.676 266.372C320.052 273.46 327.515 284.746 329.394 298.175C332.926 323.422 315.412 346.854 290.154 350.42L149.894 370.221C108.856 376.014 71.0014 347.295 65.2512 306.198L44.8091 160.096C39.0589 118.999 67.5665 80.912 108.605 75.1186L183.929 64.4852Z";
 const TIP = { x: 450, y: 76 };
@@ -22,7 +22,7 @@ function circle(ctx: Ctx, x: number, y: number, r: number, color: string): void 
 
 function legs(ctx: Ctx, sheep: Sheep, t: number): void {
   ctx.fillStyle = DARK;
-  if (sheep.action === "sleep") return; // liegt auf den Beinen
+  if (sheep.action === "sleep") return; // lying on its legs
   if (sheep.action === "drag" || sheep.action === "fall") {
     const wiggle = Math.sin(t / 70) * 3;
     ctx.fillRect(-18 + wiggle, -16, 5, 18);
@@ -32,12 +32,12 @@ function legs(ctx: Ctx, sheep: Sheep, t: number): void {
     return;
   }
   const swing = sheep.action === "walk" || sheep.action === "climb" ? Math.sin(t / 100) * 4 : 0;
-  const height = sheep.action === "poop" ? 11 : 16; // Hocke
+  const height = sheep.action === "poop" ? 11 : 16; // squat
   ctx.fillRect(-16 + swing, -height, 6, height);
   ctx.fillRect(10 - swing, -height, 6, height);
 }
 
-/** Wolke als Körper; `lift` hebt das Hinterteil (Pupsen), `drop` senkt ihn. */
+/** Cloud-shaped body; `lift` raises the rear (farting), `drop` lowers it. */
 function body(ctx: Ctx, drop: number, lift: number): void {
   for (const [x, y] of [[-16, -28], [-4, -36], [10, -34], [14, -24], [0, -22], [-12, -20]]) {
     circle(ctx, x, y + drop - (x < -5 ? lift : 0), 13, WOOL);
@@ -46,7 +46,7 @@ function body(ctx: Ctx, drop: number, lift: number): void {
 
 function head(ctx: Ctx, x: number, y: number, eyes: "open" | "closed" | "happy" | "wide"): void {
   circle(ctx, x, y, 11, DARK);
-  circle(ctx, x - 7, y - 9, 4, DARK); // Ohr
+  circle(ctx, x - 7, y - 9, 4, DARK); // ear
   ctx.strokeStyle = "#fff";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -68,7 +68,7 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number): void {
   const { x, y, dir, action } = sheep;
   ctx.save();
   if (action === "climb") {
-    // Um 90° gedreht: Beine an der Wand, Kopf nach oben
+    // Rotated by 90°: legs on the wall, head up
     ctx.translate(dir > 0 ? x + SIZE : x, y - SIZE / 2);
     ctx.scale(dir, 1);
     ctx.rotate(-Math.PI / 2);
@@ -82,7 +82,7 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number): void {
     const breathe = Math.sin(t / 600) * 1.5;
     body(ctx, 10 + breathe, 0);
     head(ctx, 22, -12 + breathe, "closed");
-    ctx.scale(dir, 1); // Zs nie spiegelverkehrt
+    ctx.scale(dir, 1); // never mirror the Zs
     ctx.fillStyle = "#4a6fb5";
     for (let i = 0; i < 3; i++) {
       const phase = (t / 1800 + i / 3) % 1;
@@ -95,9 +95,9 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number): void {
     const chew = Math.sin(t / 90) * 2;
     head(ctx, 25, -12 + chew, "happy");
     ctx.fillStyle = "#4a9d3f";
-    const length = 12 - ((t / 250) % 8); // Gras wird kürzer und wächst nach
+    const length = 12 - ((t / 250) % 8); // grass gets shorter and grows back
     for (const gx of [30, 34, 38, 42]) ctx.fillRect(gx, -length, 2, length);
-    ctx.fillRect(31 + chew, -9 + chew, 9, 2); // Halm im Maul
+    ctx.fillRect(31 + chew, -9 + chew, 9, 2); // blade in the mouth
   } else if (action === "fart") {
     const phase = (t / 900) % 1;
     body(ctx, 0, Math.sin(Math.min(phase * 3, 1) * Math.PI) * 6);
@@ -122,11 +122,11 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number): void {
 }
 
 export function drawDropping(ctx: Ctx, d: Dropping): void {
-  if (d.age < 0.8) return; // erst sichtbar, wenn die Kugel unten ist
+  if (d.age < 0.8) return; // only visible once the pellet has landed
   for (const [dx, dy] of [[-4, -3], [4, -3], [0, -8]]) circle(ctx, d.x + dx, d.y + dy, 4, "#5a3a22");
 }
 
-/** Der Finger fährt heran, piekst bei `POKE_CONTACT` und zieht sich zurück. */
+/** The finger moves in, pokes at `POKE_CONTACT` and retreats. */
 export function drawFinger(ctx: Ctx, finger: Finger): void {
   const away = finger.t < POKE_CONTACT
     ? 1 - (finger.t / POKE_CONTACT) ** 3

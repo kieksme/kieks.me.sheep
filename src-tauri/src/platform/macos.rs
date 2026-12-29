@@ -21,23 +21,23 @@ impl Desktop {
         Ok(Self)
     }
 
-    /// Mausposition in Punkten; braucht keine Bedienungshilfen-Rechte.
+    /// Cursor position in points; needs no accessibility permission.
     pub fn cursor(&self) -> Option<(f64, f64)> {
         let source = CGEventSource::new(CGEventSourceStateID::CombinedSessionState).ok()?;
         let point = CGEvent::new(source).ok()?.location();
         Some((point.x, point.y))
     }
 
-    /// Normale Fenster (Ebene 0), das vorderste zuerst.
+    /// Normal windows (layer 0), frontmost first.
     pub fn windows(&self) -> Result<Vec<Rect>, String> {
         let options = kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements;
         let list = copy_window_info(options, kCGNullWindowID).ok_or("keine Fensterliste")?;
         let mut rects = Vec::new();
         for item in list.iter() {
-            // SAFETY: CGWindowListCopyWindowInfo liefert ein Array von CFDictionary
+            // SAFETY: CGWindowListCopyWindowInfo returns an array of CFDictionary
             let info: CFDictionary<CFString, CFType> =
                 unsafe { TCFType::wrap_under_get_rule(*item as CFDictionaryRef) };
-            // Nur diese beiden Schlüssel werden gelesen
+            // Only these two keys are read
             let layer = info
                 .find(unsafe { kCGWindowLayer })
                 .and_then(|v| v.downcast::<CFNumber>())
@@ -61,7 +61,7 @@ impl Desktop {
         Ok(rects)
     }
 
-    /// Dock-Einstellungen: autohide, orientation, tilesize (leer = macOS-Standard).
+    /// Dock settings: autohide, orientation, tilesize (empty = macOS default).
     pub fn dock(&self) -> Option<[String; 3]> {
         Some(["autohide", "orientation", "tilesize"].map(|key| {
             Command::new("/usr/bin/defaults")
@@ -75,10 +75,10 @@ impl Desktop {
     }
 }
 
-/// Hebt das Overlay über das Dock (NSPopUpMenuWindowLevel), sonst verschwindet das Schaf dahinter.
+/// Raises the overlay above the Dock (NSPopUpMenuWindowLevel), otherwise the sheep disappears behind it.
 pub fn raise_above_dock(ns_window: *mut std::ffi::c_void) {
     let window = ns_window.cast::<objc2::runtime::AnyObject>();
-    // SAFETY: Zeiger kommt von Tauri, Aufruf erfolgt auf dem Main-Thread
+    // SAFETY: the pointer comes from Tauri and the call runs on the main thread
     unsafe {
         let _: () = objc2::msg_send![window, setLevel: 101isize];
     }

@@ -1,6 +1,6 @@
 {
   "identifier": "overlay",
-  "description": "Overlays duerfen nur Events nutzen; Fenstersteuerung laeuft in Rust",
+  "description": "Overlays may only use events; window control happens in Rust",
   "windows": ["overlay-*"],
   "permissions": ["core:event:default"]
 }
