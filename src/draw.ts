@@ -1,5 +1,5 @@
 /** Hand-drawn graphics. The finger is the path from the kieks.me logo. */
-import { DEFAULT_LOOK, POKE_CONTACT, POKE_END, type Finger, type Look } from "./game.js";
+import { DEFAULT_LOOK, LANDING_TIME, POKE_CONTACT, POKE_END, type Finger, type Look } from "./game.js";
 import { SIZE, type Dropping, type Sheep } from "./sheep.js";
 
 type Ctx = CanvasRenderingContext2D;
@@ -20,6 +20,12 @@ function circle(ctx: Ctx, x: number, y: number, r: number, color: string): void 
   ctx.fill();
 }
 
+/** Landing squash: wider and flatter right after touching down, back to normal within LANDING_TIME. */
+export function squash(landing: number): { sx: number; sy: number } {
+  const k = Math.max(0, Math.min(1, landing / LANDING_TIME));
+  return { sx: 1 + 0.15 * k, sy: 1 - 0.2 * k };
+}
+
 /** Nose tilt in the air: up while rising, down while falling. Radians, clamped. */
 export function tilt(sheep: Sheep): number {
   return Math.max(-MAX_TILT, Math.min(MAX_TILT, sheep.vy / 1200));
@@ -28,6 +34,14 @@ export function tilt(sheep: Sheep): number {
 function legs(ctx: Ctx, sheep: Sheep, t: number): void {
   ctx.fillStyle = DARK;
   if (sheep.action === "sleep") return; // lying on its legs
+  if (sheep.action === "climb") {
+    // Climbing straight up: the four legs reach for the next grip in turn
+    for (const [i, lx] of [-18, -7, 5, 15].entries()) {
+      const reach = Math.max(0, Math.sin(t / 120 + i * Math.PI / 2)) * 5;
+      ctx.fillRect(lx, -16 - reach, 5, 18 + reach);
+    }
+    return;
+  }
   if (sheep.action === "fall") {
     // In the air: legs tucked up while rising, kicking while falling
     const rising = sheep.vy < 0;
@@ -48,7 +62,7 @@ function legs(ctx: Ctx, sheep: Sheep, t: number): void {
     ctx.fillRect(15 - wiggle, -16, 5, 18);
     return;
   }
-  const swing = sheep.action === "walk" || sheep.action === "climb" ? Math.sin(t / 100) * 4 : 0;
+  const swing = sheep.action === "walk" ? Math.sin(t / 100) * 4 : 0;
   const height = sheep.action === "poop" ? 11 : 16; // squat
   ctx.fillRect(-16 + swing, -height, 6, height);
   ctx.fillRect(10 - swing, -height, 6, height);
@@ -81,7 +95,7 @@ function head(ctx: Ctx, x: number, y: number, eyes: "open" | "closed" | "happy" 
   }
 }
 
-export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAULT_LOOK): void {
+export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAULT_LOOK, landing = 0): void {
   const { x, y, dir, action } = sheep;
   const { wool } = look;
   ctx.save();
@@ -94,6 +108,8 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
     ctx.translate(x + SIZE / 2, y);
     ctx.scale(dir * look.scale, look.scale);
     if (action === "fall") ctx.rotate(tilt(sheep));
+    const { sx, sy } = squash(landing);
+    ctx.scale(sx, sy);
   }
   legs(ctx, sheep, t);
 

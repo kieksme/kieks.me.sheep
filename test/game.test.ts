@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { act, createGame, grab, hitSheep, poke, release, tick, type Game } from "../src/game.js";
+import { act, createGame, grab, hitSheep, LANDING_TIME, land, poke, release, tick, type Game } from "../src/game.js";
 import type { World } from "../src/sheep.js";
 
 const screen = { x: 0, y: 0, width: 800, height: 600 };
@@ -67,5 +67,18 @@ describe("throw", () => {
     const thrown = release(held, [screen], { x: 300, y: -5000 }).sheep;
     expect(thrown.vx).toBe(300);
     expect(thrown.vy).toBe(-1600);
+  });
+});
+
+describe("landing", () => {
+  it("starts the squash when a falling sheep touches down and counts it down", () => {
+    const falling = { ...standing(), sheep: { ...standing().sheep, action: "fall" as const } };
+    const landed = land(falling, standing(), 0.02);
+    expect(landed.landing).toBe(LANDING_TIME);
+    expect(land(landed, { ...landed, landing: landed.landing }, 0.1).landing).toBeCloseTo(LANDING_TIME - 0.1);
+  });
+  it("does nothing while the sheep keeps standing", () => {
+    const game = standing();
+    expect(land(game, game, 0.02)).toBe(game);
   });
 });
