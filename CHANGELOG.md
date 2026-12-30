@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.4.0](https://github.com/kieksme/kieks.me.sheep/compare/v1.3.0...v1.4.0) (2026-12-30)
+
+
+### Features
+
+* flowers on the Dock that sheep eat ([#28](https://github.com/kieksme/kieks.me.sheep/issues/28)) ([2a45a22](https://github.com/kieksme/kieks.me.sheep/commit/2a45a2238a2173229dd862f0dadc65a2266e7719))
+* **macos:** show the sheep behind the Dock ([#27](https://github.com/kieksme/kieks.me.sheep/issues/27)) ([b4448be](https://github.com/kieksme/kieks.me.sheep/commit/b4448be3c27d310f2aa3baefc0771a3905529039))
+* sheep leap, throw, fall and landing animations ([#26](https://github.com/kieksme/kieks.me.sheep/issues/26)) ([e43c931](https://github.com/kieksme/kieks.me.sheep/commit/e43c9317f30d2a33dcce472afb6a6defd286bc58))
+* **website:** add playful decor with hills, grass, clouds and stickers ([#21](https://github.com/kieksme/kieks.me.sheep/issues/21)) ([e53a13a](https://github.com/kieksme/kieks.me.sheep/commit/e53a13a04ee541ca400101279ce2edee5e9eef0b))
+
+
+### Bug Fixes
+
+* **website:** apply CSP meta only in production builds ([#23](https://github.com/kieksme/kieks.me.sheep/issues/23)) ([f08aa2b](https://github.com/kieksme/kieks.me.sheep/commit/f08aa2b889d8002c0b9a2aa2a94c80c5a88f347b))
+
 ## [1.3.0](https://github.com/kieksme/kieks.me.sheep/compare/v1.2.0...v1.3.0) (2026-12-30)
 
 
