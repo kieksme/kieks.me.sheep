@@ -116,6 +116,5 @@ body { position: relative; overflow-x: hidden; }
 .grid > li[data-perch]::before { content: ""; display: block; height: 32px; margin: 0 -1rem 1rem; background: var(--titlebar); border-bottom: 1px solid var(--win-border); }
 .win-close { position: absolute; top: 0; right: 0; width: 46px; height: 32px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: 18px; line-height: 32px; color: var(--text); cursor: pointer; }
 .win-close:hover, .win-close:focus-visible { background: rgba(128, 128, 128, 0.25); }
-.win-restore { margin-top: 2rem; }
 .grid > li[data-perch].win-closed { visibility: hidden; }
 .grid > li[data-perch] h3 { margin-top: 0.25rem; }

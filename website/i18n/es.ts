@@ -44,5 +44,4 @@ export const es: Messages = {
   themeLight: "Activar modo claro",
   themeDark: "Activar modo oscuro",
   closeWindow: "Cerrar ventana",
-  restoreWindows: "Reabrir todas las ventanas",
 };

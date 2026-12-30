@@ -44,5 +44,4 @@ export const fr: Messages = {
   themeLight: "Passer en mode clair",
   themeDark: "Passer en mode sombre",
   closeWindow: "Fermer la fenêtre",
-  restoreWindows: "Rouvrir toutes les fenêtres",
 };

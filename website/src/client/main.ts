@@ -17,22 +17,13 @@ document.documentElement.style.setProperty("--sky-bottom", sky.bottom);
 const canvas = document.querySelector("canvas")!;
 const ctx = canvas.getContext("2d")!;
 const perches = [...document.querySelectorAll<HTMLElement>("[data-perch]")];
-// Feature "windows": the × closes a card, the restore button brings them all back.
-const restoreButton = document.querySelector<HTMLButtonElement>(".win-restore");
+// Feature "windows": the × closes a card. The card stays in place, so the others do not move.
 document.querySelector(".grid")?.addEventListener("click", (event) => {
   const close = (event.target as HTMLElement).closest<HTMLButtonElement>(".win-close");
   const card = close?.closest<HTMLElement>("[data-perch]");
   if (!card) return;
   card.classList.add("win-closed");
   card.inert = true;
-  if (restoreButton) restoreButton.hidden = false;
-});
-restoreButton?.addEventListener("click", () => {
-  for (const el of perches) {
-    el.classList.remove("win-closed");
-    el.inert = false;
-  }
-  restoreButton.hidden = true;
 });
 // Language picker: the dropdown jumps directly to the selected language page.
 document.querySelector<HTMLSelectElement>("#lang")?.addEventListener("change", (event) => {
