@@ -1,15 +1,22 @@
-/** Connects messages from the Rust backend to the game. Runs only in the first overlay. */
+/** Connects messages from the Rust backend to the flock. Runs only in the first overlay. */
 import { dockRect, parseDock, type DockSettings } from "./dock.js";
-import { act, createGame, grab, hitSheep, poke, release, tick, type Game, type Point } from "./game.js";
+import { act, createGame, grab, hitSheep, poke, release, tick, type Game, type Look, type Point } from "./game.js";
 import type { Action, Rect, World } from "./sheep.js";
 import { toPlatforms, toWalls, type Bounds } from "./windows.js";
+
+/** Upper limit for the number of sheep in the flock. */
+export const MAX_SHEEP = 10;
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+const MIN_SCALE = 0.5;
+const MAX_SCALE = 2;
 
 /** Work area of a monitor; `css` = CSS pixels per desktop unit in its overlay. */
 export interface Screen extends Rect { css: number }
 export interface WorldUpdate { screens: Screen[]; windows: Bounds[]; dock: [string, string, string] | null }
 export interface Frame { cursor: Point; world: WorldUpdate | null }
 export interface Brain {
-  game: Game | null;
+  flock: Game[];
+  held: number | null; // index of the sheep being dragged
   screens: Screen[];
   world: World;
   dock: DockSettings | null;
@@ -17,11 +24,11 @@ export interface Brain {
 }
 
 export const createBrain = (): Brain => ({
-  game: null, screens: [], world: { screens: [], platforms: [] }, dock: null, cursor: { x: 0, y: 0 },
+  flock: [], held: null, screens: [], world: { screens: [], platforms: [] }, dock: null, cursor: { x: 0, y: 0 },
 });
 
 export function frame(brain: Brain, data: Frame, dt: number, random: () => number = Math.random): Brain {
-  let { game, screens, world, dock } = brain;
+  let { flock, screens, world, dock } = brain;
   if (data.world) {
     screens = data.world.screens;
     world = { ...world, screens, platforms: toPlatforms(data.world.windows), walls: toWalls(data.world.windows) };
@@ -30,25 +37,58 @@ export function frame(brain: Brain, data: Frame, dt: number, random: () => numbe
   // Know the world before simulating, otherwise the sheep falls past windows at startup
   if (!screens.length) return { ...brain, cursor: data.cursor };
   world = { ...world, dock: dockRect(world.dock ?? null, data.cursor, screens, dock) };
-  game = tick(game ?? createGame(screens[0], random), world, dt, data.cursor, random);
-  return { game, screens, world, dock, cursor: data.cursor };
+  if (!flock.length) flock = [createGame(screens[0], random)];
+  flock = flock.map((game) => tick(game, world, dt, data.cursor, random));
+  return { ...brain, flock, screens, world, dock, cursor: data.cursor };
 }
 
 /** Index of the overlay that should accept clicks right now; otherwise all pass through. */
-export function interactiveOverlay({ game, cursor, screens }: Brain): number | null {
-  if (!game || !hitSheep(game.sheep, cursor)) return null;
+export function interactiveOverlay({ flock, cursor, screens }: Brain): number | null {
+  if (!flock.some((game) => hitSheep(game.sheep, cursor))) return null;
   const index = screens.findIndex(
     (s) => cursor.x >= s.x && cursor.x < s.x + s.width && cursor.y >= s.y && cursor.y <= s.y + s.height,
   );
   return index < 0 ? null : index;
 }
 
-export function command(brain: Brain, name: string): Brain {
-  const { game, world } = brain;
-  if (!game) return brain;
-  if (name === "grab") return { ...brain, game: grab(game, brain.cursor) };
-  if (name === "release") return { ...brain, game: release(game, world.screens) };
-  if (name === "poke") return { ...brain, game: poke(game) };
-  if (["fart", "poop", "eat", "sleep"].includes(name)) return { ...brain, game: act(game, name as Action) };
+/** Parses effect commands such as `wool:#f7b6cf` or `scale:1.5`. Invalid values give null. */
+function parseLook(name: string): Partial<Look> | null {
+  if (name.startsWith("wool:")) {
+    const wool = name.slice("wool:".length);
+    return HEX_COLOR.test(wool) ? { wool } : null;
+  }
+  if (name.startsWith("scale:")) {
+    const scale = Number(name.slice("scale:".length));
+    return Number.isFinite(scale) && scale >= MIN_SCALE && scale <= MAX_SCALE ? { scale } : null;
+  }
+  return null;
+}
+
+export function command(brain: Brain, name: string, random: () => number = Math.random): Brain {
+  const { flock, held, world, cursor } = brain;
+  if (!flock.length) return brain;
+  const everyone = (change: (game: Game) => Game): Brain => ({ ...brain, flock: flock.map(change) });
+
+  if (name === "grab") {
+    const index = flock.findIndex((game) => hitSheep(game.sheep, cursor));
+    if (index < 0) return brain;
+    return { ...brain, held: index, flock: flock.map((game, i) => (i === index ? grab(game, cursor) : game)) };
+  }
+  if (name === "release") {
+    if (held === null) return brain;
+    return { ...brain, held: null, flock: flock.map((game, i) => (i === held ? release(game, world.screens) : game)) };
+  }
+  if (name === "poke") return everyone((game) => poke(game, random));
+  if (name === "add") {
+    if (flock.length >= MAX_SHEEP) return brain;
+    return { ...brain, flock: [...flock, createGame(world.screens[0], random)] };
+  }
+  if (name === "remove") {
+    if (flock.length <= 1) return brain;
+    return { ...brain, held: held === flock.length - 1 ? null : held, flock: flock.slice(0, -1) };
+  }
+  if (["fart", "poop", "eat", "sleep"].includes(name)) return everyone((game) => act(game, name as Action));
+  const look = parseLook(name);
+  if (look) return everyone((game) => ({ ...game, look: { ...game.look, ...look } }));
   return brain;
 }

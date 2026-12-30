@@ -6,7 +6,7 @@ use std::thread;
 use std::time::Duration;
 
 use serde::Serialize;
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
@@ -161,6 +161,28 @@ fn watch(app: AppHandle, desktop: Desktop) {
 
 fn tray(app: &AppHandle) -> tauri::Result<()> {
     let item = |id: &str, text: &str| MenuItem::with_id(app, id, text, true, None::<&str>);
+    let wool = Submenu::with_items(
+        app,
+        "Wool",
+        true,
+        &[
+            &item("wool:#f4f1ea", "White")?,
+            &item("wool:#f7b6cf", "Pink")?,
+            &item("wool:#b5d8f7", "Blue")?,
+            &item("wool:#d3c2f2", "Lilac")?,
+        ],
+    )?;
+    let size = Submenu::with_items(
+        app,
+        "Size",
+        true,
+        &[
+            &item("scale:0.6", "Small")?,
+            &item("scale:1", "Normal")?,
+            &item("scale:1.5", "Large")?,
+        ],
+    )?;
+    let effects = Submenu::with_items(app, "Effects", true, &[&wool, &size])?;
     let menu = Menu::with_items(
         app,
         &[
@@ -169,6 +191,10 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             &item("eat", "Eat")?,
             &item("sleep", "Sleep")?,
             &item("poke", "Poke")?,
+            &PredefinedMenuItem::separator(app)?,
+            &item("add", "Add sheep")?,
+            &item("remove", "Remove sheep")?,
+            &effects,
             &PredefinedMenuItem::separator(app)?,
             &item("quit", "Quit")?,
         ],
