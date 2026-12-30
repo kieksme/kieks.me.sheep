@@ -1,6 +1,6 @@
 /** Connects messages from the Rust backend to the flock. Runs only in the first overlay. */
 import { dockRect, parseDock, type DockSettings } from "./dock.js";
-import { act, createGame, grab, hitSheep, poke, release, tick, type Game, type Look, type Point } from "./game.js";
+import { act, createGame, grab, hitSheep, land, poke, release, tick, type Game, type Look, type Point } from "./game.js";
 import type { Action, Rect, World } from "./sheep.js";
 import { greet } from "./flock.js";
 import { toPlatforms, toWalls, type Bounds } from "./windows.js";
@@ -43,7 +43,11 @@ export function frame(brain: Brain, data: Frame, dt: number, random: () => numbe
   if (!screens.length) return { ...brain, cursor: data.cursor };
   world = { ...world, dock: dockRect(world.dock ?? null, data.cursor, screens, dock) };
   if (!flock.length) flock = [createGame(screens[0], random)];
-  flock = greet(flock.map((game) => tick(game, world, dt, data.cursor, random)), random);
+  const before = flock;
+  flock = greet(
+    flock.map((game, i) => land(before[i], tick(game, world, dt, data.cursor, random), dt)),
+    random,
+  );
   const raw = dt > 0
     ? { x: (data.cursor.x - brain.cursor.x) / dt, y: (data.cursor.y - brain.cursor.y) / dt }
     : brain.velocity;

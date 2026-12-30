@@ -6,7 +6,7 @@ import { drawDropping, drawFinger, drawSheep } from "./draw.js";
 import type { Finger, Look } from "./game.js";
 import type { Dropping, Sheep } from "./sheep.js";
 
-interface Member { sheep: Sheep; droppings: Dropping[]; finger: Finger | null; look: Look }
+interface Member { sheep: Sheep; droppings: Dropping[]; finger: Finger | null; look: Look; landing: number }
 interface State { flock: Member[]; screens: Screen[] }
 
 const index = Number(getCurrentWebviewWindow().label.replace("overlay-", ""));
@@ -30,9 +30,9 @@ function draw({ flock, screens }: State): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(scale, 0, 0, scale, -screen.x * scale, -screen.y * scale);
-  for (const { sheep, droppings, finger, look } of flock) {
+  for (const { sheep, droppings, finger, look, landing } of flock) {
     for (const d of droppings) drawDropping(ctx, d);
-    drawSheep(ctx, sheep, performance.now(), look);
+    drawSheep(ctx, sheep, performance.now(), look, landing);
     if (finger) drawFinger(ctx, finger);
   }
 }
