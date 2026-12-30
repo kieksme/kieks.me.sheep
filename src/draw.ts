@@ -66,6 +66,11 @@ function legs(ctx: Ctx, sheep: Sheep, t: number): void {
   }
   const swing = sheep.action === "walk" ? Math.sin(t / 100) * 4 : 0;
   const height = sheep.action === "poop" ? 11 : 16; // squat
+  // Four legs: the far pair is drawn first and shifted a little, so the sheep reads as standing on four
+  ctx.fillStyle = "#222";
+  ctx.fillRect(-7 - swing, -height + 1, 5, height - 1);
+  ctx.fillRect(4 + swing, -height + 1, 5, height - 1);
+  ctx.fillStyle = DARK;
   ctx.fillRect(-16 + swing, -height, 6, height);
   ctx.fillRect(10 - swing, -height, 6, height);
 }
