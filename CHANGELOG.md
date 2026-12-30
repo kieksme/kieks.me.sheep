@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.0](https://github.com/kieksme/kieks.me.sheep/compare/v1.2.0...v1.3.0) (2026-12-30)
+
+
+### Features
+
+* add up to 10 sheep and effects menu for wool color and size ([#20](https://github.com/kieksme/kieks.me.sheep/issues/20)) ([489ab6a](https://github.com/kieksme/kieks.me.sheep/commit/489ab6a4d9f6bceeea1dad0d773462e74b50406f))
+* switch tray menu to English ([#18](https://github.com/kieksme/kieks.me.sheep/issues/18)) ([1ca5da3](https://github.com/kieksme/kieks.me.sheep/commit/1ca5da371efe0f3c221403c7582c25d9944616fc))
+
 ## [1.2.0](https://github.com/kieksme/kieks.me.sheep/compare/v1.1.0...v1.2.0) (2026-12-29)
 
 
