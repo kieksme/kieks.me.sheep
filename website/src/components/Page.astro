@@ -37,9 +37,18 @@ const RELEASE = "https://github.com/kieksme/kieks.me.sheep/releases/download/v1.
     <link rel="icon" type="image/svg+xml" href="/logo.svg">
   </head>
   <body>
+    <div class="sky" aria-hidden="true"></div>
+    <div class="stars" data-parallax="0.25" aria-hidden="true">{[[6,8,14,-12],[18,31,10,8],[27,12,16,20],[41,6,9,-4],[53,24,13,14],[66,9,11,-18],[74,36,17,6],[88,15,12,-8],[93,48,9,22],[12,58,15,-6],[35,70,11,12],[58,62,14,-16]].map(() => <img class="star" src="/star.svg" alt="" width="12" height="12">)}</div>
+    <img class="daisy d1" src="/daisy.svg" alt="" aria-hidden="true" width="56" height="56">
+    <img class="daisy d2" src="/daisy.svg" alt="" aria-hidden="true" width="40" height="40">
+    <img class="daisy d3" src="/daisy.svg" alt="" aria-hidden="true" width="48" height="48">
+    <div class="clouds" data-parallax="0.12" aria-hidden="true">
+      <img class="cloud c1" src="/cloud.svg" alt="">
+      <img class="cloud c2" src="/cloud.svg" alt="">
+      <img class="cloud c3" src="/cloud.svg" alt="">
+    </div>
     <header class="wrap top">
-      <a class="brand" href="https://kieks.me"><Logo size={40} /><strong>kieks<span>.me</span></strong></a>
-      <span class="badge">🚧 {m.wip}</span>
+      <a class="brand" href="/"><img src="/sheep-exe-logo.svg" alt="sheep.exe" width="72" height="56"><strong>sheep<span>.exe</span></strong></a>
       <label class="lang-picker">
         <span class="visually-hidden">{m.languages}</span>
         <select id="lang" aria-label={m.languages}>
@@ -72,15 +81,17 @@ const RELEASE = "https://github.com/kieksme/kieks.me.sheep/releases/download/v1.
       <Heading level={2}>{m.featuresTitle}</Heading>
       <p>{m.featuresNote}</p>
       <ul class="grid">
-        <li data-perch><h3>🪟 {m.f1Title}</h3><p>{m.f1}</p></li>
-        <li data-perch><h3>👉 {m.f2Title}</h3><p>{m.f2}</p></li>
-        <li data-perch><h3>🖱️ {m.f3Title}</h3><p>{m.f3}</p></li>
-        <li data-perch><h3>🚀 {m.f4Title}</h3><p>{m.f4}</p></li>
-        <li data-perch><h3>💤 {m.f5Title}</h3><p>{m.f5}</p></li>
-        <li data-perch><h3>🔒 {m.f6Title}</h3><p>{m.f6}</p></li>
+        <li data-perch><h3>🪟 {m.f1Title}</h3><p>{m.f1}</p><button class="win-close" type="button" aria-label={m.closeWindow} title={m.closeWindow}>×</button></li>
+        <li data-perch><h3>👉 {m.f2Title}</h3><p>{m.f2}</p><button class="win-close" type="button" aria-label={m.closeWindow} title={m.closeWindow}>×</button></li>
+        <li data-perch><h3>🖱️ {m.f3Title}</h3><p>{m.f3}</p><button class="win-close" type="button" aria-label={m.closeWindow} title={m.closeWindow}>×</button></li>
+        <li data-perch><h3>🚀 {m.f4Title}</h3><p>{m.f4}</p><button class="win-close" type="button" aria-label={m.closeWindow} title={m.closeWindow}>×</button></li>
+        <li data-perch><h3>💤 {m.f5Title}</h3><p>{m.f5}</p><button class="win-close" type="button" aria-label={m.closeWindow} title={m.closeWindow}>×</button></li>
+        <li data-perch><h3>🔒 {m.f6Title}</h3><p>{m.f6}</p><button class="win-close" type="button" aria-label={m.closeWindow} title={m.closeWindow}>×</button></li>
       </ul>
 
       <section class="cta" data-perch>
+        <img class="sticker s1" src="/sticker-clover.svg" alt="" aria-hidden="true" width="72" height="72">
+        <img class="sticker s2" src="/sticker-flower.svg" alt="" aria-hidden="true" width="72" height="72">
         <Heading level={2}>{m.ctaTitle}</Heading>
         <p>{m.cta}</p>
         <div class="downloads">
@@ -93,7 +104,9 @@ const RELEASE = "https://github.com/kieksme/kieks.me.sheep/releases/download/v1.
       </section>
     </main>
 
+    <div class="grass" aria-hidden="true"></div>
     <footer class="wrap">
+      <a class="brand" href="https://kieks.me"><Logo size={48} /><strong>kieks<span>.me</span></strong></a>
       <p set:html={m.footer} />
       <p><a href="https://kieks.me/impressum">{m.imprint}</a> · <a href={locale.privacy}>{m.privacy}</a></p>
     </footer>

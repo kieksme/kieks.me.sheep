@@ -4,7 +4,6 @@ export const es: Messages = {
   title: "sheep.exe – tu oveja de escritorio para macOS",
   description: "Una ovejita que pasea por tus ventanas, pasta, echa siestas y de vez en cuando se lleva un empujón. Para macOS, en desarrollo.",
   ogDescription: "Pasea por tus ventanas. Hace cosas de oveja. Nada más.",
-  wip: "en obras",
   eyebrow: "sheep.exe · oveja de escritorio para macOS (Apple Silicon)",
   headline: "Tu escritorio, pero con <em>oveja</em>.",
   intro: "Camina por el borde de tus ventanas, pasta, duerme y se porta fatal. ¿Productividad? No la conoce.",
@@ -43,4 +42,5 @@ export const es: Messages = {
   dlAll: "Todos los archivos en GitHub",
   themeLight: "Activar modo claro",
   themeDark: "Activar modo oscuro",
+  closeWindow: "Cerrar ventana",
 };

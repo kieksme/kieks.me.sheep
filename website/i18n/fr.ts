@@ -4,7 +4,6 @@ export const fr: Messages = {
   title: "sheep.exe – votre mouton de bureau pour macOS",
   description: "Un petit mouton qui se balade sur vos fenêtres, broute, fait la sieste et se fait parfois pousser dans le vide. Pour macOS, en cours de développement.",
   ogDescription: "Il se balade sur vos fenêtres. Il fait des trucs de mouton. C'est tout.",
-  wip: "en chantier",
   eyebrow: "sheep.exe · mouton de bureau pour macOS (Apple Silicon)",
   headline: "Votre bureau, mais avec un <em>mouton</em>.",
   intro: "Il longe le bord de vos fenêtres, broute, roupille et se tient mal. La productivité ? Connaît pas.",
@@ -43,4 +42,5 @@ export const fr: Messages = {
   dlAll: "Tous les fichiers sur GitHub",
   themeLight: "Passer en mode clair",
   themeDark: "Passer en mode sombre",
+  closeWindow: "Fermer la fenêtre",
 };

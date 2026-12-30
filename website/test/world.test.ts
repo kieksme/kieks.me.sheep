@@ -46,3 +46,20 @@ describe("toWorld", () => {
     expect(settle(game, world).sheep.y).toBe(700);
   });
 });
+
+describe("closed cards", () => {
+  it("lets the sheep fall from a closed card onto the next surface", () => {
+    const upper = { left: 100, top: 200, width: 400, height: 150 };
+    const lower = { left: 100, top: 400, width: 400, height: 150 };
+    const game = createGame({ x: 0, y: 500, width: 400, height: 600 }, () => 0.5);
+    const standing = settle(game, toWorld(view, [upper, lower]));
+    expect(standing.sheep.y).toBe(700);
+
+    // The × closes the upper card: only the lower one stays in the world.
+    // Idle sheep do not re-check the floor on their own, so tick it for a while.
+    const closedWorld = toWorld(view, [lower]);
+    let afterClose = standing;
+    for (let i = 0; i < 300; i++) afterClose = tick(afterClose, closedWorld, 0.02, { x: 0, y: 0 }, () => 0.75);
+    expect(afterClose.sheep.y).toBe(900);
+  });
+});

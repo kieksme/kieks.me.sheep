@@ -6,10 +6,25 @@ import { drawDropping, drawFinger, drawSheep } from "../../../src/draw.js";
 import { act, createGame, grab, hitSheep, poke, release, tick, type Point } from "../../../src/game.js";
 import type { Action } from "../../../src/sheep.js";
 import { toWorld, type View } from "../world.js";
+import { parallaxOffset } from "./parallax.js";
+import { skyFor } from "./sky.js";
+
+// Himmel-Verlauf nach der Ortszeit des Besuchers.
+const sky = skyFor(new Date().getHours());
+document.documentElement.style.setProperty("--sky-top", sky.top);
+document.documentElement.style.setProperty("--sky-bottom", sky.bottom);
 
 const canvas = document.querySelector("canvas")!;
 const ctx = canvas.getContext("2d")!;
-const perches = [...document.querySelectorAll("[data-perch]")];
+const perches = [...document.querySelectorAll<HTMLElement>("[data-perch]")];
+// Feature "windows": the × closes a card. The card stays in place, so the others do not move.
+document.querySelector(".grid")?.addEventListener("click", (event) => {
+  const close = (event.target as HTMLElement).closest<HTMLButtonElement>(".win-close");
+  const card = close?.closest<HTMLElement>("[data-perch]");
+  if (!card) return;
+  card.classList.add("win-closed");
+  card.inert = true;
+});
 // Language picker: the dropdown jumps directly to the selected language page.
 document.querySelector<HTMLSelectElement>("#lang")?.addEventListener("change", (event) => {
   location.href = (event.target as HTMLSelectElement).value;
@@ -22,7 +37,7 @@ const view = (): View => ({
   width: document.documentElement.clientWidth,
   height: document.documentElement.clientHeight,
 });
-const world = () => toWorld(view(), perches.map((el) => el.getBoundingClientRect()));
+const world = () => toWorld(view(), perches.filter((el) => !el.classList.contains("win-closed")).map((el) => el.getBoundingClientRect()));
 
 let game = createGame(world().screens[0]);
 let cursor: Point = { x: 0, y: 0 };
@@ -106,3 +121,11 @@ addEventListener("resize", resize);
 resize();
 setPaused(paused);
 requestAnimationFrame(frame);
+
+// Hintergrund-Hügel wandern beim Scrollen langsamer als die Seite (aus, wenn weniger Bewegung gewünscht ist).
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const layers = [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
+  window.addEventListener("scroll", () => {
+    for (const layer of layers) layer.style.transform = `translateY(${parallaxOffset(window.scrollY, Number(layer.dataset.parallax))}px)`;
+  }, { passive: true });
+}
