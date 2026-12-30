@@ -1,18 +1,18 @@
 /* Colors and fonts from brand.kieks.me; fonts are self-hosted (no Google Fonts requests). */
 :root {
   --navy: #1e2a45; --fuchsia: #ff008f; --aqua: #00ffdc;
-  --bg: #f4f5f9; --surface: #fff; --text: var(--navy); --ink: var(--navy); --link: #c8006f; --border: var(--navy); --button-bg: #fff;
+  --bg: #f4f5f9; --surface: #fff; --text: var(--navy); --ink: var(--navy); --link: #c8006f; --border: var(--navy); --button-bg: #fff; --titlebar: #e8eef7; --win-border: #9aa5b8;
   color-scheme: light dark;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 /* Dark: via the toggle (data-theme) or, without the attribute, the system setting. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: transparent; --link: #ff4fb0; --border: transparent; --button-bg: #323747;
+  :root:not([data-theme]) { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: transparent; --link: #ff4fb0; --border: transparent; --button-bg: #323747; --titlebar: #2b2f3a; --win-border: #4a5068;
     /* The ui components read --text-primary and --surface; without these overrides they stay navy in dark mode. */
     --text-primary: #f4f5f9; --text-secondary: #b8bdd0; --text-link: #ff4fb0; }
 }
-:root[data-theme="dark"] { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: transparent; --link: #ff4fb0; --border: transparent; --button-bg: #323747;
+:root[data-theme="dark"] { --bg: #12151c; --surface: #23262e; --text: #f4f5f9; --ink: transparent; --link: #ff4fb0; --border: transparent; --button-bg: #323747; --titlebar: #2b2f3a; --win-border: #4a5068;
     /* The ui components read --text-primary and --surface; without these overrides they stay navy in dark mode. */
     --text-primary: #f4f5f9; --text-secondary: #b8bdd0; --text-link: #ff4fb0; }
 * { box-sizing: border-box; }
@@ -30,13 +30,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--fuchsia); outli
 .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem 1rem; padding-block: 1.25rem; }
 .brand { display: flex; align-items: center; gap: 0.5rem; color: var(--text); font-weight: 800; font-size: 1.25rem; text-decoration: none; }
 .brand span { color: var(--link); }
+.brand img { width: 72px; height: auto; }
 .lang-picker select { font: inherit; font-weight: 700; padding: 0.3rem 2rem 0.3rem 0.6rem; border: 3px solid var(--border); background: var(--surface); color: var(--text); }
 .langs-fallback { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
 .langs-fallback a { color: var(--text); }
 .langs-fallback a[aria-current="page"] { font-weight: 700; color: var(--link); text-decoration: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :lang(zh-Hans) body, body:lang(zh-Hans) :is(h1, h2, h3, button) { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
-.badge { border: 2px dashed currentColor; padding: 0.15rem 0.75rem; font-weight: 700; }
 main { padding-bottom: 3rem; }
 /* Top margin so the sheep has room on the cards */
 [data-perch] { background: var(--surface); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--aqua); padding: 1.5rem; }
@@ -50,7 +50,10 @@ button:hover, button[aria-pressed="true"] { background: var(--aqua); color: var(
 .grid { list-style: none; padding: 0; margin: 4rem 0 0; display: grid; gap: 4rem 2rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
 .cta { margin-top: 5rem; }
 .cta h2, .cta h2.ui-heading { margin-top: 0; }
-footer { padding-block: 2rem 6rem; }
+footer { padding-block: 2rem 6rem; position: relative; color: var(--navy); }
+/* Full-width green footer that matches the meadow hill. */
+footer::before { content: ""; position: absolute; inset: 0 -100vmax; background: #3fbf5a; z-index: -1; }
+footer a { color: var(--navy); font-weight: 700; }
 canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 
 /* Language picker in the header */
@@ -63,3 +66,55 @@ canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 
 .downloads { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0 0.5rem; }
 .note { font-size: 0.95rem; }
+
+/* Verspielte Deko: Hügel, Wiese, Wolken, Sticker. Alles rein dekorativ (aria-hidden). */
+body { position: relative; overflow-x: hidden; }
+.clouds { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.cloud { position: absolute; width: 170px; opacity: 0.92; animation: drift 40s linear infinite alternate; }
+.c1 { top: 8rem; left: 4%; --dx: 60px; }
+.c2 { top: 22rem; right: 6%; width: 130px; animation-duration: 55s; --dx: -50px; }
+.c3 { top: 42rem; left: 45%; width: 150px; animation-duration: 48s; --dx: 40px; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(var(--dx, 40px)); } }
+.grass { height: 130px; margin-top: 2rem; background: #3fbf5a; border: 4px solid var(--ink); border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.sticker { position: absolute; pointer-events: none; }
+.cta { position: relative; }
+.s1 { top: -1rem; right: 0.5rem; transform: rotate(12deg); }
+.s2 { bottom: -1.25rem; left: 0.5rem; transform: rotate(-10deg); }
+@media (prefers-reduced-motion: reduce) {
+  .cloud { animation: none; }
+}
+
+/* Himmel: nur im Hellmodus, sonst bleiben die Texte lesbar. Farben kommen aus main.ts. */
+.sky { position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky-top, #8fd0ff), var(--sky-bottom, #e6f7ff)); }
+:root[data-theme="dark"] .sky, :root[data-theme="dark"] .sky { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .sky { display: none; } }
+/* Little Prince-style hand-drawn stars, dark mode only. Placed by hand so they look irregular; parallax moves them slower than the page. */
+.stars { position: fixed; inset: 0; z-index: -1; display: none; pointer-events: none; }
+.star { position: absolute; opacity: 0.8; }
+/* Positions live in CSS: the CSP forbids inline style attributes. */
+.star:nth-child(1) { left: 6%; top: 8%; width: 14px; transform: rotate(-12deg); }
+.star:nth-child(2) { left: 18%; top: 31%; width: 10px; transform: rotate(8deg); }
+.star:nth-child(3) { left: 27%; top: 12%; width: 16px; transform: rotate(20deg); }
+.star:nth-child(4) { left: 41%; top: 6%; width: 9px; transform: rotate(-4deg); }
+.star:nth-child(5) { left: 53%; top: 24%; width: 13px; transform: rotate(14deg); }
+.star:nth-child(6) { left: 66%; top: 9%; width: 11px; transform: rotate(-18deg); }
+.star:nth-child(7) { left: 74%; top: 36%; width: 17px; transform: rotate(6deg); }
+.star:nth-child(8) { left: 88%; top: 15%; width: 12px; transform: rotate(-8deg); }
+.star:nth-child(9) { left: 93%; top: 48%; width: 9px; transform: rotate(22deg); }
+.star:nth-child(10) { left: 12%; top: 58%; width: 15px; transform: rotate(-6deg); }
+.star:nth-child(11) { left: 35%; top: 70%; width: 11px; transform: rotate(12deg); }
+.star:nth-child(12) { left: 58%; top: 62%; width: 14px; transform: rotate(-16deg); }
+:root[data-theme="dark"] .stars { display: block; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .stars { display: block; } }
+.daisy { position: absolute; pointer-events: none; z-index: 0; }
+.d1 { top: 15rem; left: 2%; }
+.d2 { top: 55rem; right: 4%; }
+.d3 { top: 30rem; right: 30%; }
+
+/* Feature cards look like desktop windows: title bar, close button, rounded frame. */
+.grid > li[data-perch] { position: relative; padding: 0 1rem 1.25rem; border: 1px solid var(--win-border); border-radius: 8px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18); overflow: hidden; }
+.grid > li[data-perch]::before { content: ""; display: block; height: 32px; margin: 0 -1rem 1rem; background: var(--titlebar); border-bottom: 1px solid var(--win-border); }
+.win-close { position: absolute; top: 0; right: 0; width: 46px; height: 32px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: 18px; line-height: 32px; color: var(--text); cursor: pointer; }
+.win-close:hover, .win-close:focus-visible { background: rgba(128, 128, 128, 0.25); }
+.grid > li[data-perch].win-closed { visibility: hidden; }
+.grid > li[data-perch] h3 { margin-top: 0.25rem; }

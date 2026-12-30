@@ -75,11 +75,16 @@ impl Desktop {
     }
 }
 
-/// Raises the overlay above the Dock (NSPopUpMenuWindowLevel), otherwise the sheep disappears behind it.
-pub fn raise_above_dock(ns_window: *mut std::ffi::c_void) {
+/// Window level just below the Dock (kCGDockWindowLevel is 20). Normal windows sit at 0, so the
+/// sheep stays above them but goes behind the whole Dock, background and icons together.
+const BELOW_DOCK_LEVEL: isize = 19;
+
+/// Puts the overlay behind the Dock. The Dock draws its background and icons in one window, so the
+/// sheep can't sit between them. Dock clicks go to the Dock while the sheep is under it.
+pub fn place_below_dock(ns_window: *mut std::ffi::c_void) {
     let window = ns_window.cast::<objc2::runtime::AnyObject>();
     // SAFETY: the pointer comes from Tauri and the call runs on the main thread
     unsafe {
-        let _: () = objc2::msg_send![window, setLevel: 101isize];
+        let _: () = objc2::msg_send![window, setLevel: BELOW_DOCK_LEVEL];
     }
 }

@@ -4,7 +4,6 @@ export const zh: Messages = {
   title: "sheep.exe – macOS 桌面小绵羊",
   description: "一只在你的窗口上溜达、吃草、打盹,偶尔还会被推下去的小绵羊。适用于 macOS,开发中。",
   ogDescription: "在你的窗口上闲逛,做点绵羊该做的事。仅此而已。",
-  wip: "开发中",
   eyebrow: "sheep.exe · macOS 桌面绵羊(Apple Silicon)",
   headline: "你的桌面,现在多了只<em>羊</em>。",
   intro: "它沿着窗口边缘散步、吃草、睡觉,还很不讲究。工作效率?没听说过。",
@@ -43,4 +42,5 @@ export const zh: Messages = {
   dlAll: "GitHub 上的全部文件",
   themeLight: "切换到浅色模式",
   themeDark: "切换到深色模式",
+  closeWindow: "关闭窗口",
 };
