@@ -88,12 +88,22 @@ body { position: relative; overflow-x: hidden; }
 .sky { position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky-top, #8fd0ff), var(--sky-bottom, #e6f7ff)); }
 :root[data-theme="dark"] .sky, :root[data-theme="dark"] .sky { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .sky { display: none; } }
-/* Little Prince-style hand-drawn stars, dark mode only. Three tiles of different sizes avoid a visible grid. */
-.stars { position: fixed; inset: 0; z-index: -1; display: none; pointer-events: none; opacity: 0.85;
-  background-image: url(/star.svg), url(/star.svg), url(/star.svg);
-  background-size: 340px 340px, 260px 260px, 200px 200px;
-  background-position: 40px 70px, 150px 230px, 90px 20px;
-  background-repeat: repeat; }
+/* Little Prince-style hand-drawn stars, dark mode only. Placed by hand so they look irregular; parallax moves them slower than the page. */
+.stars { position: fixed; inset: 0; z-index: -1; display: none; pointer-events: none; }
+.star { position: absolute; opacity: 0.8; }
+/* Positions live in CSS: the CSP forbids inline style attributes. */
+.star:nth-child(1) { left: 6%; top: 8%; width: 14px; transform: rotate(-12deg); }
+.star:nth-child(2) { left: 18%; top: 31%; width: 10px; transform: rotate(8deg); }
+.star:nth-child(3) { left: 27%; top: 12%; width: 16px; transform: rotate(20deg); }
+.star:nth-child(4) { left: 41%; top: 6%; width: 9px; transform: rotate(-4deg); }
+.star:nth-child(5) { left: 53%; top: 24%; width: 13px; transform: rotate(14deg); }
+.star:nth-child(6) { left: 66%; top: 9%; width: 11px; transform: rotate(-18deg); }
+.star:nth-child(7) { left: 74%; top: 36%; width: 17px; transform: rotate(6deg); }
+.star:nth-child(8) { left: 88%; top: 15%; width: 12px; transform: rotate(-8deg); }
+.star:nth-child(9) { left: 93%; top: 48%; width: 9px; transform: rotate(22deg); }
+.star:nth-child(10) { left: 12%; top: 58%; width: 15px; transform: rotate(-6deg); }
+.star:nth-child(11) { left: 35%; top: 70%; width: 11px; transform: rotate(12deg); }
+.star:nth-child(12) { left: 58%; top: 62%; width: 14px; transform: rotate(-16deg); }
 :root[data-theme="dark"] .stars { display: block; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .stars { display: block; } }
 .daisy { position: absolute; pointer-events: none; z-index: 0; }
