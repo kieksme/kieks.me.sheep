@@ -11,6 +11,7 @@ const FINGER_PATH =
   "M183.929 64.4852C185.554 64.2558 187.176 64.0837 188.793 63.9613C190.039 63.6782 191.304 63.444 192.587 63.2629L401.677 33.7462C426.936 30.1807 450.201 47.856 453.733 73.1031C457.266 98.3501 439.752 121.782 414.494 125.348L301.705 141.27C306.204 147.306 309.295 154.528 310.412 162.509C312.291 175.938 308.214 188.853 300.185 198.539C310.561 205.626 318.024 216.913 319.903 230.342C321.782 243.771 317.705 256.687 309.676 266.372C320.052 273.46 327.515 284.746 329.394 298.175C332.926 323.422 315.412 346.854 290.154 350.42L149.894 370.221C108.856 376.014 71.0014 347.295 65.2512 306.198L44.8091 160.096C39.0589 118.999 67.5665 80.912 108.605 75.1186L183.929 64.4852Z";
 const TIP = { x: 450, y: 76 };
 const FINGER_SCALE = 0.18;
+const MAX_TILT = 0.35; // rad
 
 function circle(ctx: Ctx, x: number, y: number, r: number, color: string): void {
   ctx.fillStyle = color;
@@ -19,10 +20,27 @@ function circle(ctx: Ctx, x: number, y: number, r: number, color: string): void 
   ctx.fill();
 }
 
+/** Nose tilt in the air: up while rising, down while falling. Radians, clamped. */
+export function tilt(sheep: Sheep): number {
+  return Math.max(-MAX_TILT, Math.min(MAX_TILT, sheep.vy / 1200));
+}
+
 function legs(ctx: Ctx, sheep: Sheep, t: number): void {
   ctx.fillStyle = DARK;
   if (sheep.action === "sleep") return; // lying on its legs
-  if (sheep.action === "drag" || sheep.action === "fall") {
+  if (sheep.action === "fall") {
+    // In the air: legs tucked up while rising, kicking while falling
+    const rising = sheep.vy < 0;
+    for (const [i, lx] of [-18, -7, 5, 15].entries()) {
+      if (rising) ctx.fillRect(lx, -9, 5, 6);
+      else {
+        const kick = Math.sin(t / 60 + i) * 3;
+        ctx.fillRect(lx, -16 + kick, 5, 18 - kick);
+      }
+    }
+    return;
+  }
+  if (sheep.action === "drag") {
     const wiggle = Math.sin(t / 70) * 3;
     ctx.fillRect(-18 + wiggle, -16, 5, 18);
     ctx.fillRect(-7 - wiggle, -16, 5, 18);
@@ -75,6 +93,7 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
   } else {
     ctx.translate(x + SIZE / 2, y);
     ctx.scale(dir * look.scale, look.scale);
+    if (action === "fall") ctx.rotate(tilt(sheep));
   }
   legs(ctx, sheep, t);
 
