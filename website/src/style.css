@@ -50,7 +50,10 @@ button:hover, button[aria-pressed="true"] { background: var(--aqua); color: var(
 .grid { list-style: none; padding: 0; margin: 4rem 0 0; display: grid; gap: 4rem 2rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
 .cta { margin-top: 5rem; }
 .cta h2, .cta h2.ui-heading { margin-top: 0; }
-footer { padding-block: 2rem 6rem; }
+footer { padding-block: 2rem 6rem; position: relative; color: var(--navy); }
+/* Full-width green footer that matches the meadow hill. */
+footer::before { content: ""; position: absolute; inset: 0 -100vmax; background: #3fbf5a; z-index: -1; }
+footer a { color: var(--navy); font-weight: 700; }
 canvas { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 
 /* Language picker in the header */
