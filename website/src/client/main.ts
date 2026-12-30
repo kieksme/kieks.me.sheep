@@ -7,6 +7,12 @@ import { act, createGame, grab, hitSheep, poke, release, tick, type Point } from
 import type { Action } from "../../../src/sheep.js";
 import { toWorld, type View } from "../world.js";
 import { parallaxOffset } from "./parallax.js";
+import { skyFor } from "./sky.js";
+
+// Himmel-Verlauf nach der Ortszeit des Besuchers.
+const sky = skyFor(new Date().getHours());
+document.documentElement.style.setProperty("--sky-top", sky.top);
+document.documentElement.style.setProperty("--sky-bottom", sky.bottom);
 
 const canvas = document.querySelector("canvas")!;
 const ctx = canvas.getContext("2d")!;
