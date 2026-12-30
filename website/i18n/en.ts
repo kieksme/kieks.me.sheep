@@ -4,7 +4,6 @@ export const en: Messages = {
   title: "sheep.exe – your desktop sheep for macOS",
   description: "A tiny sheep that wanders across your windows, grazes, naps and gets shoved off now and then. For macOS, work in progress.",
   ogDescription: "Roams your windows. Does sheep things. That's it.",
-  wip: "work in progress",
   eyebrow: "sheep.exe · desktop sheep for macOS (Apple Silicon)",
   headline: "Your desktop, but with a <em>sheep</em>.",
   intro: "It strolls along your window edges, grazes, naps and misbehaves. Productivity? Never heard of it. No cap.",

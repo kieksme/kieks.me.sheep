@@ -3,7 +3,6 @@ export const de = {
   title: "sheep.exe – dein Desktop-Schaf für macOS",
   description: "Ein kleines Schaf, das auf deinen Fenstern rumläuft, frisst, pennt und ab und zu runtergeschubst wird. Für macOS, gerade in Arbeit.",
   ogDescription: "Läuft auf deinen Fenstern rum. Macht Schaf-Sachen. Mehr nicht.",
-  wip: "noch in Arbeit",
   eyebrow: "sheep.exe · Desktop-Schaf für macOS (Apple Silicon)",
   headline: "Dein Desktop,<br> aber mit <em>Schaf</em>.",
   intro: "Es läuft auf deinen Fensterkanten rum, frisst, pennt und benimmt sich daneben. Produktivität? Kennt es nicht. No cap.",

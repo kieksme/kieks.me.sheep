@@ -36,7 +36,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--fuchsia); outli
 .langs-fallback a[aria-current="page"] { font-weight: 700; color: var(--link); text-decoration: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :lang(zh-Hans) body, body:lang(zh-Hans) :is(h1, h2, h3, button) { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
-.badge { border: 2px dashed currentColor; padding: 0.15rem 0.75rem; font-weight: 700; }
 main { padding-bottom: 3rem; }
 /* Top margin so the sheep has room on the cards */
 [data-perch] { background: var(--surface); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--aqua); padding: 1.5rem; }
