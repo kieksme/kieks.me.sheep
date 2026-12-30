@@ -42,6 +42,8 @@ export const de = {
   dlAll: "Alle Dateien auf GitHub",
   themeLight: "Hellmodus aktivieren",
   themeDark: "Dunkelmodus aktivieren",
+  closeWindow: "Fenster schließen",
+  restoreWindows: "Alle Fenster wieder öffnen",
 };
 
 export type Messages = typeof de;

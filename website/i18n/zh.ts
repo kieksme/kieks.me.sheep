@@ -43,4 +43,6 @@ export const zh: Messages = {
   dlAll: "GitHub 上的全部文件",
   themeLight: "切换到浅色模式",
   themeDark: "切换到深色模式",
+  closeWindow: "关闭窗口",
+  restoreWindows: "重新打开所有窗口",
 };

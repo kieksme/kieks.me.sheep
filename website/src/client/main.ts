@@ -16,7 +16,20 @@ document.documentElement.style.setProperty("--sky-bottom", sky.bottom);
 
 const canvas = document.querySelector("canvas")!;
 const ctx = canvas.getContext("2d")!;
-const perches = [...document.querySelectorAll("[data-perch]")];
+const perches = [...document.querySelectorAll<HTMLElement>("[data-perch]")];
+// Feature "windows": the × closes a card, the restore button brings them all back.
+const restoreButton = document.querySelector<HTMLButtonElement>(".win-restore");
+document.querySelector(".grid")?.addEventListener("click", (event) => {
+  const close = (event.target as HTMLElement).closest<HTMLButtonElement>(".win-close");
+  const card = close?.closest<HTMLElement>("[data-perch]");
+  if (!card) return;
+  card.hidden = true;
+  if (restoreButton) restoreButton.hidden = false;
+});
+restoreButton?.addEventListener("click", () => {
+  for (const el of perches) el.hidden = false;
+  restoreButton.hidden = true;
+});
 // Language picker: the dropdown jumps directly to the selected language page.
 document.querySelector<HTMLSelectElement>("#lang")?.addEventListener("change", (event) => {
   location.href = (event.target as HTMLSelectElement).value;
@@ -29,7 +42,7 @@ const view = (): View => ({
   width: document.documentElement.clientWidth,
   height: document.documentElement.clientHeight,
 });
-const world = () => toWorld(view(), perches.map((el) => el.getBoundingClientRect()));
+const world = () => toWorld(view(), perches.filter((el) => !el.hidden).map((el) => el.getBoundingClientRect()));
 
 let game = createGame(world().screens[0]);
 let cursor: Point = { x: 0, y: 0 };

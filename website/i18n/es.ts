@@ -43,4 +43,6 @@ export const es: Messages = {
   dlAll: "Todos los archivos en GitHub",
   themeLight: "Activar modo claro",
   themeDark: "Activar modo oscuro",
+  closeWindow: "Cerrar ventana",
+  restoreWindows: "Reabrir todas las ventanas",
 };
