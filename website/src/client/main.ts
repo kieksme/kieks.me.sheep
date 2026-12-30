@@ -23,11 +23,15 @@ document.querySelector(".grid")?.addEventListener("click", (event) => {
   const close = (event.target as HTMLElement).closest<HTMLButtonElement>(".win-close");
   const card = close?.closest<HTMLElement>("[data-perch]");
   if (!card) return;
-  card.hidden = true;
+  card.classList.add("win-closed");
+  card.inert = true;
   if (restoreButton) restoreButton.hidden = false;
 });
 restoreButton?.addEventListener("click", () => {
-  for (const el of perches) el.hidden = false;
+  for (const el of perches) {
+    el.classList.remove("win-closed");
+    el.inert = false;
+  }
   restoreButton.hidden = true;
 });
 // Language picker: the dropdown jumps directly to the selected language page.
@@ -42,7 +46,7 @@ const view = (): View => ({
   width: document.documentElement.clientWidth,
   height: document.documentElement.clientHeight,
 });
-const world = () => toWorld(view(), perches.filter((el) => !el.hidden).map((el) => el.getBoundingClientRect()));
+const world = () => toWorld(view(), perches.filter((el) => !el.classList.contains("win-closed")).map((el) => el.getBoundingClientRect()));
 
 let game = createGame(world().screens[0]);
 let cursor: Point = { x: 0, y: 0 };
