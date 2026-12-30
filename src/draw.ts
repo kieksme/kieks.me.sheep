@@ -11,7 +11,7 @@ const DARK = "#333";
 const FINGER_PATH =
   "M183.929 64.4852C185.554 64.2558 187.176 64.0837 188.793 63.9613C190.039 63.6782 191.304 63.444 192.587 63.2629L401.677 33.7462C426.936 30.1807 450.201 47.856 453.733 73.1031C457.266 98.3501 439.752 121.782 414.494 125.348L301.705 141.27C306.204 147.306 309.295 154.528 310.412 162.509C312.291 175.938 308.214 188.853 300.185 198.539C310.561 205.626 318.024 216.913 319.903 230.342C321.782 243.771 317.705 256.687 309.676 266.372C320.052 273.46 327.515 284.746 329.394 298.175C332.926 323.422 315.412 346.854 290.154 350.42L149.894 370.221C108.856 376.014 71.0014 347.295 65.2512 306.198L44.8091 160.096C39.0589 118.999 67.5665 80.912 108.605 75.1186L183.929 64.4852Z";
 const TIP = { x: 450, y: 76 };
-const FINGER_SCALE = 0.18;
+const FINGER_SCALE = 0.12; // smaller finger for pokes and pushes
 const MAX_TILT = 0.35; // rad
 
 function circle(ctx: Ctx, x: number, y: number, r: number, color: string): void {
@@ -129,7 +129,8 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
     }
   } else if (action === "eat") {
     body(ctx, 0, 0, wool);
-    const chew = Math.sin(t / 90) * 2;
+    // Stepped chewing: four mouth positions per cycle, so each bite reads as its own frame
+    const chew = [0, 1.5, 3, 1.5][Math.floor(t / 90) % 4];
     head(ctx, 25, -12 + chew, "happy");
     ctx.fillStyle = "#4a9d3f";
     const length = 12 - ((t / 250) % 8); // grass gets shorter and grows back
@@ -190,7 +191,7 @@ export function drawFinger(ctx: Ctx, finger: Finger): void {
   const path = new Path2D(FINGER_PATH);
   ctx.fillStyle = "#FF008F";
   ctx.strokeStyle = "#00FFDC";
-  ctx.lineWidth = 24;
+  ctx.lineWidth = 16; // same outline thickness after the smaller scale
   ctx.fill(path);
   ctx.stroke(path);
   ctx.restore();
