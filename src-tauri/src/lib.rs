@@ -80,7 +80,7 @@ fn create_overlay(app: &AppHandle, index: usize) -> tauri::Result<WebviewWindow>
         let target = window.clone();
         window.run_on_main_thread(move || {
             if let Ok(pointer) = target.ns_window() {
-                platform::raise_above_dock(pointer);
+                platform::place_below_dock(pointer);
             }
         })?;
     }

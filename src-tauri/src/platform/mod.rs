@@ -19,7 +19,7 @@ pub use linux::Desktop;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
-pub use macos::{raise_above_dock, Desktop};
+pub use macos::{place_below_dock, Desktop};
 
 #[cfg(target_os = "windows")]
 mod windows;
