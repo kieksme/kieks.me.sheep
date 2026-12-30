@@ -2,12 +2,13 @@ import { invoke } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { command, createBrain, frame, interactiveOverlay, type Frame, type Screen } from "./brain.js";
-import { drawDropping, drawFinger, drawSheep } from "./draw.js";
+import { drawDropping, drawFinger, drawFlower, drawSheep } from "./draw.js";
+import type { Flower } from "./flowers.js";
 import type { Finger, Look } from "./game.js";
 import type { Dropping, Sheep } from "./sheep.js";
 
 interface Member { sheep: Sheep; droppings: Dropping[]; finger: Finger | null; look: Look; landing: number }
-interface State { flock: Member[]; screens: Screen[] }
+interface State { flock: Member[]; screens: Screen[]; flowers: Flower[] }
 
 const index = Number(getCurrentWebviewWindow().label.replace("overlay-", ""));
 const canvas = document.querySelector("canvas")!;
@@ -23,13 +24,14 @@ function resize(): void {
   canvas.style.height = `${innerHeight}px`;
 }
 
-function draw({ flock, screens }: State): void {
+function draw({ flock, screens, flowers }: State): void {
   const screen = screens[index];
   if (!screen) return;
   const scale = screen.css * devicePixelRatio;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(scale, 0, 0, scale, -screen.x * scale, -screen.y * scale);
+  for (const flower of flowers) drawFlower(ctx, flower);
   for (const { sheep, droppings, finger, look, landing } of flock) {
     for (const d of droppings) drawDropping(ctx, d);
     drawSheep(ctx, sheep, performance.now(), look, landing);
@@ -55,7 +57,7 @@ async function runBrain(): Promise<void> {
       interactive = wanted;
       invoke("set_interactive", { index: wanted }).catch(fail);
     }
-    emit("state", { flock: brain.flock, screens: brain.screens } satisfies State).catch(fail);
+    emit("state", { flock: brain.flock, screens: brain.screens, flowers: brain.flowers } satisfies State).catch(fail);
   });
   // From now on Rust may send screens and windows
   await invoke("ready");
