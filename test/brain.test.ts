@@ -42,6 +42,17 @@ describe("brain", () => {
     for (let i = 0; i < MAX_SHEEP + 3; i++) brain = command(brain, "remove");
     expect(brain.flock).toHaveLength(1);
   });
+  it("throws the sheep with the pointer velocity on release", () => {
+    let brain = landed();
+    const { x, y } = brain.flock[0].sheep;
+    brain = frame(brain, at(x + 10, y - 10), 0.02, calm);
+    brain = frame(command(brain, "grab"), at(x + 10, y - 10), 0.02, calm);
+    brain = frame(brain, at(x + 50, y - 60), 0.02, calm);
+    const thrown = command(brain, "release").flock[0].sheep;
+    expect(thrown.action).toBe("fall");
+    expect(thrown.vx).toBeGreaterThan(0);
+    expect(thrown.vy).toBeLessThan(0);
+  });
   it("applies effects to every sheep and rejects invalid values", () => {
     let brain = command(landed(), "add", calm);
     brain = command(brain, "wool:#b5d8f7");
