@@ -1,0 +1,19 @@
+<svg width="500" height="500" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="sheep.exe">
+<rect x="20" y="20" width="460" height="460" rx="110" fill="#1E2A45"/>
+<g fill="#FFFFFF" stroke="#00FFDC" stroke-width="10" stroke-linejoin="round">
+<circle cx="160" cy="250" r="58"/>
+<circle cx="230" cy="208" r="66"/>
+<circle cx="300" cy="236" r="60"/>
+<circle cx="250" cy="276" r="56"/>
+<circle cx="200" cy="284" r="46"/>
+</g>
+<path d="M330 214 Q372 194 386 226 Q392 252 368 262 Q340 268 330 244 Z" fill="#1E2A45" stroke="#00FFDC" stroke-width="10" stroke-linejoin="round"/>
+<path d="M348 206 L344 176 L368 196 Z" fill="#FF008F" stroke="#00FFDC" stroke-width="8" stroke-linejoin="round"/>
+<circle cx="360" cy="226" r="6" fill="#FFFFFF"/>
+<g fill="#FF008F" stroke="#00FFDC" stroke-width="8" stroke-linejoin="round">
+<rect x="184" y="314" width="22" height="66" rx="8"/>
+<rect x="226" y="318" width="22" height="62" rx="8"/>
+<rect x="268" y="318" width="22" height="62" rx="8"/>
+<rect x="308" y="314" width="22" height="66" rx="8"/>
+</g>
+</svg>
