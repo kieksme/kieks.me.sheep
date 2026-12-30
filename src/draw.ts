@@ -129,13 +129,15 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
     }
   } else if (action === "eat") {
     body(ctx, 0, 0, wool);
-    // Stepped chewing: four mouth positions per cycle, so each bite reads as its own frame
-    const chew = [0, 1.5, 3, 1.5][Math.floor(t / 90) % 4];
-    head(ctx, 25, -12 + chew, "happy");
+    // One smooth bite cycle: the head dips down to the grass, comes up, and chews in between
+    const cycle = (t / 1100) % 1;
+    const dip = (1 - Math.cos(cycle * Math.PI * 2)) / 2; // 0 up, 1 down, eased both ways
+    const chew = dip * 4 + Math.sin(t / 70) * 0.6;
+    head(ctx, 25 + dip * 4, -12 + dip * 6 + chew * 0.3, "happy");
     ctx.fillStyle = "#4a9d3f";
     const length = 12 - ((t / 250) % 8); // grass gets shorter and grows back
     for (const gx of [30, 34, 38, 42]) ctx.fillRect(gx, -length, 2, length);
-    ctx.fillRect(31 + chew, -9 + chew, 9, 2); // blade in the mouth
+    ctx.fillRect(31 + dip * 4, -9 + dip * 6, 9, 2); // blade in the mouth, follows the head
   } else if (action === "fart") {
     const phase = (t / 900) % 1;
     body(ctx, 0, Math.sin(Math.min(phase * 3, 1) * Math.PI) * 6, wool);
