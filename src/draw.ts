@@ -36,10 +36,11 @@ function legs(ctx: Ctx, sheep: Sheep, t: number): void {
   ctx.fillStyle = DARK;
   if (sheep.action === "sleep") return; // lying on its legs
   if (sheep.action === "climb") {
-    // Climbing straight up: the four legs reach for the next grip in turn
+    // Climbing straight up is hard work: slow, heavy reaches, legs shaking at the top of each pull
     for (const [i, lx] of [-18, -7, 5, 15].entries()) {
-      const reach = Math.max(0, Math.sin(t / 120 + i * Math.PI / 2)) * 5;
-      ctx.fillRect(lx, -16 - reach, 5, 18 + reach);
+      const reach = Math.max(0, Math.sin(t / 260 + i * Math.PI / 2)) * 8;
+      const tremble = Math.sin(t / 45 + i) * 0.8;
+      ctx.fillRect(lx + tremble, -16 - reach, 5, 18 + reach);
     }
     return;
   }
@@ -150,6 +151,11 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
   } else if (action === "drag" || action === "fall") {
     body(ctx, 0, 0, wool);
     head(ctx, 24, -40, "wide");
+  } else if (action === "climb") {
+    // Each pull sags the body and strains the head, with a short grunt-shake at the top
+    const strain = Math.abs(Math.sin(t / 260));
+    body(ctx, strain * 2.5, 0, wool);
+    head(ctx, 24, -38 + strain * 2.5, strain > 0.7 ? "wide" : "closed");
   } else {
     body(ctx, 0, 0, wool);
     head(ctx, 24, -38, action === "idle" && t % 3000 < 150 ? "closed" : "open");
