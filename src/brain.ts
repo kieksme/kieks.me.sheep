@@ -39,7 +39,7 @@ export function frame(brain: Brain, data: Frame, dt: number, random: () => numbe
   if (!screens.length) return { ...brain, cursor: data.cursor };
   world = { ...world, dock: dockRect(world.dock ?? null, data.cursor, screens, dock) };
   if (!flock.length) flock = [createGame(screens[0], random)];
-  flock = greet(flock.map((game) => tick(game, world, dt, data.cursor, random)));
+  flock = greet(flock.map((game) => tick(game, world, dt, data.cursor, random)), random);
   return { ...brain, flock, screens, world, dock, cursor: data.cursor };
 }
 
