@@ -6,6 +6,7 @@ import { drawDropping, drawFinger, drawSheep } from "../../../src/draw.js";
 import { act, createGame, grab, hitSheep, poke, release, tick, type Point } from "../../../src/game.js";
 import type { Action } from "../../../src/sheep.js";
 import { toWorld, type View } from "../world.js";
+import { parallaxOffset } from "./parallax.js";
 
 const canvas = document.querySelector("canvas")!;
 const ctx = canvas.getContext("2d")!;
@@ -106,3 +107,11 @@ addEventListener("resize", resize);
 resize();
 setPaused(paused);
 requestAnimationFrame(frame);
+
+// Hintergrund-Hügel wandern beim Scrollen langsamer als die Seite (aus, wenn weniger Bewegung gewünscht ist).
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const layers = [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
+  window.addEventListener("scroll", () => {
+    for (const layer of layers) layer.style.transform = `translateY(${parallaxOffset(window.scrollY, Number(layer.dataset.parallax))}px)`;
+  }, { passive: true });
+}

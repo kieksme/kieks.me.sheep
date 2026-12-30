@@ -37,6 +37,11 @@ const RELEASE = "https://github.com/kieksme/kieks.me.sheep/releases/download/v1.
     <link rel="icon" type="image/svg+xml" href="/logo.svg">
   </head>
   <body>
+    <div class="clouds" aria-hidden="true">
+      <img class="cloud c1" src="/cloud.svg" alt="">
+      <img class="cloud c2" src="/cloud.svg" alt="">
+      <img class="cloud c3" src="/cloud.svg" alt="">
+    </div>
     <header class="wrap top">
       <a class="brand" href="https://kieks.me"><Logo size={40} /><strong>kieks<span>.me</span></strong></a>
       <span class="badge">🚧 {m.wip}</span>
@@ -81,6 +86,8 @@ const RELEASE = "https://github.com/kieksme/kieks.me.sheep/releases/download/v1.
       </ul>
 
       <section class="cta" data-perch>
+        <img class="sticker s1" src="/sticker-clover.svg" alt="" aria-hidden="true" width="72" height="72">
+        <img class="sticker s2" src="/sticker-flower.svg" alt="" aria-hidden="true" width="72" height="72">
         <Heading level={2}>{m.ctaTitle}</Heading>
         <p>{m.cta}</p>
         <div class="downloads">
@@ -91,8 +98,13 @@ const RELEASE = "https://github.com/kieksme/kieks.me.sheep/releases/download/v1.
         <p class="note">{m.dlNote}</p>
         <p><a href="https://github.com/kieksme/kieks.me.sheep/releases/latest">{m.dlAll}</a></p>
       </section>
+      <div class="hills" aria-hidden="true">
+          <img class="layer far" src="/hill-back.svg" alt="" data-parallax="0.15">
+          <img class="layer near" src="/hill.svg" alt="" data-parallax="0.3">
+        </div>
     </main>
 
+    <div class="grass" aria-hidden="true"></div>
     <footer class="wrap">
       <p set:html={m.footer} />
       <p><a href="https://kieks.me/impressum">{m.imprint}</a> · <a href={locale.privacy}>{m.privacy}</a></p>
