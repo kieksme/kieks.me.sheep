@@ -13,6 +13,7 @@ export interface Game {
   nextPoke: number;
   grab: Point | null; // offset cursor → sheep when grabbed
   look: Look;
+  landing: number; // s left of the landing squash, 0 = none
 }
 
 export const POKE_CONTACT = 0.6; // s until contact
@@ -29,7 +30,17 @@ export function createGame(screen: Rect, random: () => number = Math.random, loo
     nextPoke: pokeDelay(random),
     grab: null,
     look,
+    landing: 0,
   };
+}
+
+export const LANDING_TIME = 0.25; // s of squash after touching down
+
+/** Starts the landing squash when a falling sheep touches down, and counts it down. */
+export function land(prev: Game | undefined, next: Game, dt: number): Game {
+  const touchedDown = prev?.sheep.action === "fall" && next.sheep.action !== "fall" && next.sheep.action !== "drag";
+  const landing = touchedDown ? LANDING_TIME : Math.max(0, next.landing - dt);
+  return landing === next.landing ? next : { ...next, landing };
 }
 
 export function hitSheep(s: Sheep, p: Point): boolean {
@@ -54,8 +65,11 @@ export function grab(game: Game, cursor: Point): Game {
   };
 }
 
-/** Release: the sheep falls from here onto the next edge below. */
-export function release(game: Game, screens: Rect[]): Game {
+export const MAX_THROW = 1600; // px/s, faster flicks are capped
+const clampThrow = (v: number): number => Math.max(-MAX_THROW, Math.min(MAX_THROW, v));
+
+/** Release: the sheep is thrown with the pointer velocity, then falls onto the next edge below. */
+export function release(game: Game, screens: Rect[], velocity: Point = { x: 0, y: 0 }): Game {
   if (!game.grab) return game;
   const { x, y } = game.sheep;
   const distance = (s: Rect) =>
@@ -68,6 +82,8 @@ export function release(game: Game, screens: Rect[]): Game {
     y: Math.max(s.y + SIZE, Math.min(s.y + s.height, y)),
     action: "fall",
     timer: 0,
+    vx: clampThrow(velocity.x),
+    vy: clampThrow(velocity.y),
   };
   return { ...game, sheep, grab: null };
 }

@@ -1,7 +1,8 @@
 /** Connects messages from the Rust backend to the flock. Runs only in the first overlay. */
 import { dockRect, parseDock, type DockSettings } from "./dock.js";
-import { act, createGame, grab, hitSheep, poke, release, tick, type Game, type Look, type Point } from "./game.js";
+import { act, createGame, grab, hitSheep, land, poke, release, tick, type Game, type Look, type Point } from "./game.js";
 import type { Action, Rect, World } from "./sheep.js";
+import { greet } from "./flock.js";
 import { toPlatforms, toWalls, type Bounds } from "./windows.js";
 
 /** Upper limit for the number of sheep in the flock. */
@@ -21,11 +22,15 @@ export interface Brain {
   world: World;
   dock: DockSettings | null;
   cursor: Point;
+  velocity: Point; // smoothed pointer velocity in px/s, used for throws
 }
 
 export const createBrain = (): Brain => ({
   flock: [], held: null, screens: [], world: { screens: [], platforms: [] }, dock: null, cursor: { x: 0, y: 0 },
+  velocity: { x: 0, y: 0 },
 });
+
+const SMOOTHING = 0.5; // weight of the newest sample
 
 export function frame(brain: Brain, data: Frame, dt: number, random: () => number = Math.random): Brain {
   let { flock, screens, world, dock } = brain;
@@ -38,8 +43,19 @@ export function frame(brain: Brain, data: Frame, dt: number, random: () => numbe
   if (!screens.length) return { ...brain, cursor: data.cursor };
   world = { ...world, dock: dockRect(world.dock ?? null, data.cursor, screens, dock) };
   if (!flock.length) flock = [createGame(screens[0], random)];
-  flock = flock.map((game) => tick(game, world, dt, data.cursor, random));
-  return { ...brain, flock, screens, world, dock, cursor: data.cursor };
+  const before = flock;
+  flock = greet(
+    flock.map((game, i) => land(before[i], tick(game, world, dt, data.cursor, random), dt)),
+    random,
+  );
+  const raw = dt > 0
+    ? { x: (data.cursor.x - brain.cursor.x) / dt, y: (data.cursor.y - brain.cursor.y) / dt }
+    : brain.velocity;
+  const velocity = {
+    x: brain.velocity.x * (1 - SMOOTHING) + raw.x * SMOOTHING,
+    y: brain.velocity.y * (1 - SMOOTHING) + raw.y * SMOOTHING,
+  };
+  return { ...brain, flock, screens, world, dock, cursor: data.cursor, velocity };
 }
 
 /** Index of the overlay that should accept clicks right now; otherwise all pass through. */
@@ -72,11 +88,13 @@ export function command(brain: Brain, name: string, random: () => number = Math.
   if (name === "grab") {
     const index = flock.findIndex((game) => hitSheep(game.sheep, cursor));
     if (index < 0) return brain;
-    return { ...brain, held: index, flock: flock.map((game, i) => (i === index ? grab(game, cursor) : game)) };
+    // Start the throw sample fresh, so old motion does not leak into the flick
+    return { ...brain, held: index, velocity: { x: 0, y: 0 }, flock: flock.map((game, i) => (i === index ? grab(game, cursor) : game)) };
   }
   if (name === "release") {
     if (held === null) return brain;
-    return { ...brain, held: null, flock: flock.map((game, i) => (i === held ? release(game, world.screens) : game)) };
+    const { velocity } = brain;
+    return { ...brain, held: null, flock: flock.map((game, i) => (i === held ? release(game, world.screens, velocity) : game)) };
   }
   if (name === "poke") return everyone((game) => poke(game, random));
   if (name === "add") {
