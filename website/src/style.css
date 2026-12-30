@@ -88,6 +88,14 @@ body { position: relative; overflow-x: hidden; }
 .sky { position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--sky-top, #8fd0ff), var(--sky-bottom, #e6f7ff)); }
 :root[data-theme="dark"] .sky, :root[data-theme="dark"] .sky { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .sky { display: none; } }
+/* Little Prince-style hand-drawn stars, dark mode only. Three tiles of different sizes avoid a visible grid. */
+.stars { position: fixed; inset: 0; z-index: -1; display: none; pointer-events: none; opacity: 0.85;
+  background-image: url(/star.svg), url(/star.svg), url(/star.svg);
+  background-size: 340px 340px, 260px 260px, 200px 200px;
+  background-position: 40px 70px, 150px 230px, 90px 20px;
+  background-repeat: repeat; }
+:root[data-theme="dark"] .stars { display: block; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .stars { display: block; } }
 .daisy { position: absolute; pointer-events: none; z-index: 0; }
 .d1 { top: 15rem; left: 2%; }
 .d2 { top: 55rem; right: 4%; }
