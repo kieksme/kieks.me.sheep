@@ -8,6 +8,7 @@
   "scripts": {
     "build:web": "esbuild src/renderer.ts --bundle --format=esm --outdir=dist && cp src/index.html dist/",
     "start": "tauri dev",
+    "dev:web": "pnpm -C website dev",
     "build": "tauri build",
     "test": "vitest run --dir test",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
