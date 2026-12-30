@@ -3,6 +3,7 @@ import { dockRect, parseDock, type DockSettings } from "./dock.js";
 import { act, createGame, grab, hitSheep, land, poke, release, tick, type Game, type Look, type Point } from "./game.js";
 import type { Action, Rect, World } from "./sheep.js";
 import { greet } from "./flock.js";
+import { grow, munch, type Flower } from "./flowers.js";
 import { toPlatforms, toWalls, type Bounds } from "./windows.js";
 
 /** Upper limit for the number of sheep in the flock. */
@@ -23,11 +24,13 @@ export interface Brain {
   dock: DockSettings | null;
   cursor: Point;
   velocity: Point; // smoothed pointer velocity in px/s, used for throws
+  flowers: Flower[];
 }
 
 export const createBrain = (): Brain => ({
   flock: [], held: null, screens: [], world: { screens: [], platforms: [] }, dock: null, cursor: { x: 0, y: 0 },
   velocity: { x: 0, y: 0 },
+  flowers: [],
 });
 
 const SMOOTHING = 0.5; // weight of the newest sample
@@ -55,7 +58,11 @@ export function frame(brain: Brain, data: Frame, dt: number, random: () => numbe
     x: brain.velocity.x * (1 - SMOOTHING) + raw.x * SMOOTHING,
     y: brain.velocity.y * (1 - SMOOTHING) + raw.y * SMOOTHING,
   };
-  return { ...brain, flock, screens, world, dock, cursor: data.cursor, velocity };
+  // Flowers grow on the Dock and get eaten by sheep that stand next to them
+  const grown = grow(brain.flowers, world.dock, dt, random);
+  const munched = munch(flock, grown);
+  flock = munched.flock;
+  return { ...brain, flock, screens, world, dock, cursor: data.cursor, velocity, flowers: munched.flowers };
 }
 
 /** Index of the overlay that should accept clicks right now; otherwise all pass through. */

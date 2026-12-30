@@ -1,5 +1,6 @@
 /** Hand-drawn graphics. The finger is the path from the kieks.me logo. */
 import { DEFAULT_LOOK, LANDING_TIME, POKE_CONTACT, POKE_END, type Finger, type Look } from "./game.js";
+import type { Flower } from "./flowers.js";
 import { SIZE, type Dropping, type Sheep } from "./sheep.js";
 
 type Ctx = CanvasRenderingContext2D;
@@ -159,6 +160,14 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
 export function drawDropping(ctx: Ctx, d: Dropping): void {
   if (d.age < 0.8) return; // only visible once the pellet has landed
   for (const [dx, dy] of [[-4, -3], [4, -3], [0, -8]]) circle(ctx, d.x + dx, d.y + dy, 4, "#5a3a22");
+}
+
+/** A small flower standing on an edge: green stem, pink petals, yellow centre. */
+export function drawFlower(ctx: Ctx, flower: Flower): void {
+  ctx.fillStyle = "#4a9d3f";
+  ctx.fillRect(flower.x - 1, flower.y - 10, 2, 10);
+  for (const [dx, dy] of [[-3, -12], [3, -12], [0, -15], [0, -9]]) circle(ctx, flower.x + dx, flower.y + dy, 2.5, "#f7a1c4");
+  circle(ctx, flower.x, flower.y - 12, 1.5, "#ffd54a");
 }
 
 /** The finger moves in, pokes at `POKE_CONTACT` and retreats. */
