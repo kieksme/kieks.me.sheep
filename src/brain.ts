@@ -2,6 +2,7 @@
 import { dockRect, parseDock, type DockSettings } from "./dock.js";
 import { act, createGame, grab, hitSheep, poke, release, tick, type Game, type Look, type Point } from "./game.js";
 import type { Action, Rect, World } from "./sheep.js";
+import { greet } from "./flock.js";
 import { toPlatforms, toWalls, type Bounds } from "./windows.js";
 
 /** Upper limit for the number of sheep in the flock. */
@@ -38,7 +39,7 @@ export function frame(brain: Brain, data: Frame, dt: number, random: () => numbe
   if (!screens.length) return { ...brain, cursor: data.cursor };
   world = { ...world, dock: dockRect(world.dock ?? null, data.cursor, screens, dock) };
   if (!flock.length) flock = [createGame(screens[0], random)];
-  flock = flock.map((game) => tick(game, world, dt, data.cursor, random));
+  flock = greet(flock.map((game) => tick(game, world, dt, data.cursor, random)));
   return { ...brain, flock, screens, world, dock, cursor: data.cursor };
 }
 
