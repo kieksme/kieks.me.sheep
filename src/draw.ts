@@ -34,7 +34,11 @@ export function tilt(sheep: Sheep): number {
 
 function legs(ctx: Ctx, sheep: Sheep, t: number): void {
   ctx.fillStyle = DARK;
-  if (sheep.action === "sleep") return; // lying on its legs
+  if (sheep.action === "sleep") {
+    // Lying down: the four legs are folded in, only their tips show
+    for (const lx of [-18, -7, 5, 15]) ctx.fillRect(lx, -5, 5, 5);
+    return;
+  }
   if (sheep.action === "climb") {
     // Climbing straight up is hard work: slow, heavy reaches, legs shaking at the top of each pull
     for (const [i, lx] of [-18, -7, 5, 15].entries()) {
