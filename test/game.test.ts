@@ -60,3 +60,12 @@ describe("droppings", () => {
     expect(game.droppings).toHaveLength(1);
   });
 });
+
+describe("throw", () => {
+  it("keeps the pointer velocity and caps it", () => {
+    const held = grab(standing(), { x: 410, y: 290 });
+    const thrown = release(held, [screen], { x: 300, y: -5000 }).sheep;
+    expect(thrown.vx).toBe(300);
+    expect(thrown.vy).toBe(-1600);
+  });
+});

@@ -54,8 +54,11 @@ export function grab(game: Game, cursor: Point): Game {
   };
 }
 
-/** Release: the sheep falls from here onto the next edge below. */
-export function release(game: Game, screens: Rect[]): Game {
+export const MAX_THROW = 1600; // px/s, faster flicks are capped
+const clampThrow = (v: number): number => Math.max(-MAX_THROW, Math.min(MAX_THROW, v));
+
+/** Release: the sheep is thrown with the pointer velocity, then falls onto the next edge below. */
+export function release(game: Game, screens: Rect[], velocity: Point = { x: 0, y: 0 }): Game {
   if (!game.grab) return game;
   const { x, y } = game.sheep;
   const distance = (s: Rect) =>
@@ -68,6 +71,8 @@ export function release(game: Game, screens: Rect[]): Game {
     y: Math.max(s.y + SIZE, Math.min(s.y + s.height, y)),
     action: "fall",
     timer: 0,
+    vx: clampThrow(velocity.x),
+    vy: clampThrow(velocity.y),
   };
   return { ...game, sheep, grab: null };
 }
