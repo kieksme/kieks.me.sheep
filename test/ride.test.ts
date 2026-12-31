@@ -46,3 +46,10 @@ describe("greet can start a ride", () => {
     expect(walker.ride).toBe(1);
   });
 });
+
+describe("bathing sheep", () => {
+  it("cannot be ridden", () => {
+    const [walker] = greet([sheepAt(100, "walk"), sheepAt(130, "bath")], riding);
+    expect(walker.sheep.action).not.toBe("ride");
+  });
+});

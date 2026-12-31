@@ -1,7 +1,7 @@
 /** Pure simulation logic without DOM or Tauri, so it is testable. All coordinates are global. */
 export interface Platform { x: number; y: number; width: number }
 export interface Rect { x: number; y: number; width: number; height: number }
-export type Action = "walk" | "eat" | "poop" | "fart" | "sleep" | "idle" | "fall" | "drag" | "climb" | "ride";
+export type Action = "walk" | "eat" | "poop" | "fart" | "sleep" | "idle" | "fall" | "drag" | "climb" | "ride" | "bath";
 /** Vertical edge. `dir` is the direction the sheep faces towards the wall. */
 export interface Wall { x: number; dir: 1 | -1; top: number; bottom: number; screen?: boolean }
 export interface Sheep {
