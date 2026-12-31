@@ -1,4 +1,5 @@
 mod api;
+mod mcp;
 mod platform;
 mod screens;
 

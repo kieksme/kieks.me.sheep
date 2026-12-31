@@ -6,6 +6,8 @@ info:
     Lets agents see and steer the sheep on this computer. Served on 127.0.0.1 only, off by default.
     Every request needs a bearer token from `api.json` and a Host header naming the local port.
     Requests with an Origin header are refused.
+    The same server also serves MCP at /mcp (Streamable HTTP, stateless). Its tools are
+    sheep_list, sheep_add, sheep_remove, sheep_act, sheep_say and sheep_status.
 servers:
   - url: http://127.0.0.1:{port}/v1
     variables:
