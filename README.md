@@ -38,3 +38,17 @@ Commits follow Conventional Commits (Release Please).
 
 Only the position, size and visibility of other windows are read, never titles or contents.
 The UI has a strict CSP and may only use events.
+
+### Developer access (local API)
+
+Off by default. Turn it on in the tray with **Developer access**. Then sheep.exe listens on
+`127.0.0.1` only, on a free port, and writes its URL and a bearer token to `api.json` in the app
+config folder (owner-only on Unix). Turning it off stops the listener and deletes that file.
+
+- Every request needs `Authorization: Bearer <token>` and a `Host` header that names this port.
+- Requests with an `Origin` header are refused, so web pages cannot call the API from a browser.
+- Bodies are capped at 4 KiB. Commands time out after 2 seconds.
+- Treat the token like a password. Anyone who reads `api.json` can control the sheep while it runs.
+
+The API spec is in [`docs/api/openapi.yaml`](docs/api/openapi.yaml). It does not yet include rate
+limits, and it does not read anything from your desktop beyond what the sheep already uses.

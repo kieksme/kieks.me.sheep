@@ -1,3 +1,4 @@
+mod api;
 mod platform;
 mod screens;
 
@@ -6,9 +7,9 @@ use std::thread;
 use std::time::Duration;
 
 use serde::Serialize;
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
 
 use platform::{Desktop, Rect};
 use screens::{Screen, Units};
@@ -16,6 +17,9 @@ use screens::{Screen, Units};
 /// The first overlay has subscribed to `frame`.
 #[derive(Default)]
 struct Ready(AtomicBool);
+
+/// The tray entry that shows whether the developer API runs.
+struct DeveloperItem(CheckMenuItem<Wry>);
 
 #[derive(Serialize, Clone)]
 struct World {
@@ -159,6 +163,19 @@ fn watch(app: AppHandle, desktop: Desktop) {
     }
 }
 
+/// Switches the developer API on or off and makes the tray entry show the real state.
+fn toggle_api(app: &AppHandle) {
+    if api::is_running(app) {
+        api::stop(app);
+    } else if let Err(error) = api::start(app) {
+        eprintln!("[schaf] developer access stays off: {error}");
+    }
+    let on = api::is_running(app);
+    if let Err(error) = app.state::<DeveloperItem>().0.set_checked(on) {
+        eprintln!("[schaf] could not update the tray entry: {error}");
+    }
+}
+
 /// Opens the developer toolbar window, or brings it to the front when it is already open.
 fn open_dev_toolbar(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("dev") {
@@ -213,6 +230,15 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
         &[&item("sound:on", "On")?, &item("sound:off", "Mute")?],
     )?;
     let effects = Submenu::with_items(app, "Effects", true, &[&wool, &size, &animal, &sound])?;
+    // Off by default: nothing listens on a port until the user switches it on
+    let developer = CheckMenuItem::with_id(
+        app,
+        "api:toggle",
+        "Developer access",
+        true,
+        false,
+        None::<&str>,
+    )?;
     let menu = Menu::with_items(
         app,
         &[
@@ -228,16 +254,23 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             &item("remove", "Remove sheep")?,
             &effects,
             &PredefinedMenuItem::separator(app)?,
+            &developer,
+            &PredefinedMenuItem::separator(app)?,
             &item("quit", "Quit")?,
         ],
     )?;
+    app.manage(DeveloperItem(developer.clone()));
     // The developer toolbar exists only in debug builds, release menus stay as they are
     #[cfg(debug_assertions)]
     menu.append(&item("dev-toolbar", "Dev toolbar")?)?;
     let builder = TrayIconBuilder::new()
         .menu(&menu)
         .on_menu_event(|app, event| match event.id().as_ref() {
-            "quit" => app.exit(0),
+            "quit" => {
+                api::stop(app);
+                app.exit(0);
+            }
+            "api:toggle" => toggle_api(app),
             "dev-toolbar" => open_dev_toolbar(app),
             name => {
                 if let Err(error) = app.emit_to(label(0), "command", name) {
@@ -264,11 +297,18 @@ pub fn run() {
 
     tauri::Builder::default()
         .manage(Ready::default())
-        .invoke_handler(tauri::generate_handler![ready, set_interactive])
+        .invoke_handler(tauri::generate_handler![
+            ready,
+            set_interactive,
+            api::agent_reply,
+            api::agent_events
+        ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             let handle = app.handle().clone();
+            app.manage(api::bridge(&handle));
+            app.manage(api::Server::default());
             create_overlay(&handle, 0)?;
             tray(&handle)?;
             let desktop = Desktop::new()?;
