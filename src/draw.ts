@@ -2,8 +2,8 @@
 import { DEFAULT_LOOK, LANDING_TIME, POKE_CONTACT, POKE_END, type Finger, type Look } from "./game.js";
 import type { Flower } from "./flowers.js";
 import { BALL_R, type Ball } from "./ball.js";
-import { SIZE, type Action, type Dropping, type Sheep } from "./sheep.js";
-import { blendPose, ease, poseFor } from "./pose.js";
+import { SIZE, type Action, type Dropping, type Sheep, PORTAL_TIME } from "./sheep.js";
+import { blendPose, ease, poseFor, type Pose } from "./pose.js";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -117,6 +117,41 @@ function head(ctx: Ctx, x: number, y: number, eyes: "open" | "closed" | "happy" 
   }
 }
 
+/** Light beam from the feet while the sheep is beamed away: a column rising and a ring on the floor. */
+function drawPortal(ctx: Ctx, progress: number): void {
+  ctx.save();
+  ctx.globalAlpha = 0.75;
+  ctx.fillStyle = "rgba(126, 232, 255, 0.5)";
+  ctx.fillRect(-11, -90 * progress, 22, 90 * progress);
+  ctx.strokeStyle = "#7ee8ff";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 28 * (0.5 + progress / 2), 7, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+const RAINBOW = ["#ff4d4d", "#ffa040", "#ffe04d", "#5fd35f", "#4da6ff", "#b565ff"];
+
+/** Rainbow trail out of the rear while the rocket climbs; it grows over the first 0.25 s. */
+function drawRocketTrail(ctx: Ctx, age: number): void {
+  const grow = Math.min(1, age / 0.25);
+  const length = 70 * grow;
+  ctx.save();
+  ctx.globalAlpha = 0.85 * grow;
+  RAINBOW.forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(-30 + i * 4, -10, 4, length); // stripes hang below the rear, the rocket flies up
+  });
+  ctx.restore();
+}
+
+/** Bull charge: stamping paws like the scrape, head lowered and thrust forward. */
+function chargePose(t: number): Pose {
+  const p = poseFor("scrape", t);
+  return { ...p, headX: p.headX + 6, headY: p.headY + 10 };
+}
+
 /** `blend` mixes the pose from the previous action while `k` is below 1. */
 export function drawSheep(
   ctx: Ctx,
@@ -128,7 +163,7 @@ export function drawSheep(
 ): void {
   const { x, y, dir, action } = sheep;
   const { wool } = look;
-  const target = poseFor(action, t);
+  const target = sheep.charge !== undefined && action === "walk" ? chargePose(t) : poseFor(action, t);
   const p = blend && blend.k < 1 ? blendPose(poseFor(blend.from, t), target, ease(blend.k)) : target;
   ctx.save();
   if (action === "climb") {
@@ -152,6 +187,8 @@ export function drawSheep(
     const k = landing / LANDING_TIME;
     for (const dx of [-18, 0, 18]) circle(ctx, dx * (1 + (1 - k)), -2, 3 + (1 - k) * 4, `rgba(200, 190, 170, ${(0.6 * k).toFixed(2)})`);
   }
+  if (sheep.portal !== undefined) drawPortal(ctx, sheep.portal / PORTAL_TIME);
+  if (sheep.rocket !== undefined && sheep.vy < 0) drawRocketTrail(ctx, sheep.rocket);
   if (action === "bath") bathBack(ctx);
   if (look.animal === "duck") {
     drawDuck(ctx, sheep, t);
