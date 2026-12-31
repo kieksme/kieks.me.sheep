@@ -51,7 +51,7 @@ export function hitSheep(s: Sheep, p: Point): boolean {
 
 /** Bathing sheep sit still in the tub: no poking, no menu actions until the bath is over. */
 export const BATH_TIME = 8; // s in the tub
-const standing = (s: Sheep): boolean => s.action !== "fall" && s.action !== "drag" && s.action !== "climb" && s.action !== "bath";
+const standing = (s: Sheep): boolean => !["fall", "drag", "climb", "bath", "shock"].includes(s.action);
 
 function withDropping(game: Game, sheep: Sheep): Dropping[] {
   if (sheep.action !== "poop" || game.sheep.action === "poop") return game.droppings;

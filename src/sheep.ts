@@ -1,7 +1,7 @@
 /** Pure simulation logic without DOM or Tauri, so it is testable. All coordinates are global. */
 export interface Platform { x: number; y: number; width: number }
 export interface Rect { x: number; y: number; width: number; height: number }
-export type Action = "walk" | "eat" | "poop" | "fart" | "sleep" | "idle" | "fall" | "drag" | "climb" | "ride" | "bath";
+export type Action = "walk" | "eat" | "poop" | "fart" | "sleep" | "idle" | "fall" | "drag" | "climb" | "ride" | "bath" | "shock";
 /** Vertical edge. `dir` is the direction the sheep faces towards the wall. */
 export interface Wall { x: number; dir: 1 | -1; top: number; bottom: number; screen?: boolean }
 export interface Sheep {
@@ -29,6 +29,7 @@ const JUMP_SPEED = 220; // jump up to the bottom edge of a window
 const JUMP_REACH = 200;
 const CLIMB_CHANCE = 0.5;
 const CORNER_TIME = 0.35; // s to roll over the top edge
+const SHOCK_TIME = 0.6; // s frozen with wide eyes when the floor vanishes
 export const DOCK_HOP = -320; // px/s
 
 const spans = (s: Rect, x: number): boolean => x >= s.x && x <= s.x + s.width;
@@ -126,6 +127,18 @@ function climb(s: Sheep, wall: Wall, world: World, dt: number): Sheep {
   return { ...s, y, wall: current };
 }
 
+/** Cartoon beat: the floor vanishes under a walker, so it freezes, stares, then falls. Null when no beat applies. */
+function cartoonBeat(s: Sheep, ground: number, dt: number): Sheep | null {
+  if (s.action === "shock") {
+    const timer = s.timer - dt;
+    return timer > 0 ? { ...s, timer } : { ...s, action: "fall", timer: 0, vy: 0, vx: 0 };
+  }
+  if (s.y < ground - 1 && (s.action === "walk" || s.action === "idle")) {
+    return { ...s, action: "shock", timer: SHOCK_TIME, vy: 0, vx: 0 };
+  }
+  return null;
+}
+
 export function step(s: Sheep, world: World, dt: number, random: () => number = Math.random): Sheep {
   if (s.action === "climb" && s.wall) return climb(s, s.wall, world, dt);
   if (s.action === "climb" && s.corner !== undefined) {
@@ -133,6 +146,8 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
     return corner < 1 ? { ...s, corner } : { ...s, corner: undefined, action: "walk", timer: 2 };
   }
   const ground = groundBelow(s.x, s.y, world, s.skip);
+  const beat = cartoonBeat(s, ground, dt);
+  if (beat) return beat;
   // The floor rose beneath the feet (Dock): get pushed up
   if (s.y > ground + 1) return { ...s, y: ground - 2, vy: DOCK_HOP, action: "fall", timer: 0 };
   // Window gone, edge passed or pushed: fly and fall

@@ -22,8 +22,8 @@ describe("sheep", () => {
   it("turns around at the screen edge", () => {
     expect(step({ ...sheep, x: 735, y: 600 }, world, 1, () => 0.75)).toMatchObject({ x: 735, dir: -1 });
   });
-  it("falls when the window disappears, and lands", () => {
-    expect(step(sheep, empty, 0.1).action).toBe("fall");
+  it("freezes in shock when the window disappears, then falls and lands", () => {
+    expect(step(sheep, empty, 0.1).action).toBe("shock");
     expect(settle(sheep, empty)).toMatchObject({ y: 600, vy: 0, action: "idle" });
   });
   it("falls onto the next edge below", () => {
