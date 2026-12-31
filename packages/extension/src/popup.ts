@@ -3,9 +3,17 @@ import { ALL_SITES } from "./everywhere.js";
 import type { Message, Status } from "./messages.js";
 import { loadSettings, remember } from "./settings.js";
 
+const COMMANDS = [
+  { group: "This page", label: "Eat letters", command: "eat" },
+  { group: "This page", label: "Paint an image", command: "paint" },
+  { group: "This page", label: "Tidy up", command: "tidy" },
+  ...DEV_COMMANDS,
+];
+
 const get = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const toggle = get<HTMLButtonElement>("toggle");
 const everywhere = get<HTMLInputElement>("everywhere");
+const mischief = get<HTMLInputElement>("mischief");
 const controls = get<HTMLFieldSetElement>("controls");
 const note = get("note");
 
@@ -37,14 +45,14 @@ async function run(command: string): Promise<void> {
   await chrome.storage.local.set(remember(await loadSettings(), command, status.count));
 }
 
-for (const group of new Set(DEV_COMMANDS.map((c) => c.group))) {
+for (const group of new Set(COMMANDS.map((c) => c.group))) {
   const row = document.createElement("div");
   row.setAttribute("role", "group");
   row.setAttribute("aria-label", group);
   const title = document.createElement("span");
   title.textContent = group;
   row.append(title);
-  for (const { label, command } of DEV_COMMANDS.filter((c) => c.group === group)) {
+  for (const { label, command } of COMMANDS.filter((c) => c.group === group)) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = label;
@@ -70,7 +78,13 @@ everywhere.addEventListener("change", () => {
   });
 });
 
+mischief.addEventListener("change", () => {
+  void chrome.storage.local.set({ mischief: mischief.checked });
+  if (status.running) void send({ type: "command", command: mischief.checked ? "mischief:on" : "mischief:off" });
+});
+
 const settings = await loadSettings();
+mischief.checked = settings.mischief;
 // Safari grants access site by site, so it never reports access to all sites
 const perSite = location.protocol === "safari-web-extension:";
 const allowed = perSite || (await chrome.permissions.contains({ origins: [ALL_SITES] }));

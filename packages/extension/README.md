@@ -21,13 +21,21 @@ One build runs in Chrome and Edge (102 or newer) and Safari (16.4 or newer).
 
 Then click the extension's icon and choose "Let the sheep out".
 
+## Mischief
+
+- **Eating letters:** a grazing sheep eats letters near its mouth. Numbers, buttons, form fields and editable text are off limits.
+- **Painting:** now and then a sheep takes a brush and paints a picture of sheep over an image near it.
+
+Both only change what you see in this tab. "Tidy up" in the popup, "Send the sheep home" or a reload bring the page back.
+The switch "Eat letters and paint over images" turns both off.
+
 ## Privacy and permissions
 
 - At install time the extension has no access to any website. `activeTab` gives it the current tab when you open the popup.
 - "Show on every website" is optional. Only then does the browser ask for access to all sites. Turning it off gives the access back.
 - `scripting` puts the sheep on the page, `storage` remembers your settings locally.
-- It reads the position, size and visible box styles of page elements, never text or form values.
-  It makes no network requests and collects no data.
+- With mischief on, it reads the letters around a grazing sheep and changes them in the page. It never reads form values.
+- Page contents are never stored or sent. The extension makes no network requests and collects no data.
 
 With "Show on every website", the sheep stays away if your system asks for reduced motion. You can still let it out by hand.
 

@@ -1,7 +1,7 @@
 /**
  * Turns a web page into the sheep's world: the viewport is the screen, visible boxes are
  * the windows. Works in document coordinates, so the sheep scrolls along with its perch.
- * Only sizes, positions and box styles are read, never text or form values.
+ * This part only reads sizes, positions and box styles.
  */
 import type { WorldUpdate } from "../../../src/brain.js";
 import type { Bounds } from "../../../src/windows.js";

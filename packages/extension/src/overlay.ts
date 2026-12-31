@@ -5,6 +5,7 @@ import type { Point } from "../../../src/game.js";
 import { nextTransition, transitionK, type Transition } from "../../../src/pose.js";
 import { SIZE } from "../../../src/sheep.js";
 import { maybeBleat, setMuted } from "../../../src/sound.js";
+import { Mischief } from "./mischief.js";
 import { findPerches, toWorld, type View } from "./page.js";
 import { restore, type Settings } from "./settings.js";
 
@@ -35,6 +36,7 @@ export function startOverlay(settings: Settings): Overlay {
   const handles: HTMLElement[] = [];
   const transitions: (Transition | undefined)[] = [];
   const landings: number[] = [];
+  const mischief = new Mischief();
 
   const view = (): View => ({
     scrollX, scrollY, width: document.documentElement.clientWidth, height: innerHeight,
@@ -42,6 +44,9 @@ export function startOverlay(settings: Settings): Overlay {
 
   const run = (name: string): void => {
     if (name === "sound:on" || name === "sound:off") setMuted(name === "sound:off");
+    else if (name === "mischief:on" || name === "mischief:off") mischief.enabled = name === "mischief:on";
+    else if (name === "paint") brain = mischief.paint(brain, view());
+    else if (name === "tidy") mischief.tidy();
     else brain = command(brain, name);
   };
 
@@ -76,6 +81,16 @@ export function startOverlay(settings: Settings): Overlay {
     return handle;
   }
 
+  /** Looks at the page as if the click areas over the sheep were not there. */
+  function quietly<T>(look: () => T): T {
+    for (const handle of handles) handle.style.pointerEvents = "none";
+    try {
+      return look();
+    } finally {
+      for (const handle of handles) handle.style.pointerEvents = "auto";
+    }
+  }
+
   function simulate(now: number, v: View): void {
     if (now - scanned >= SCAN_EVERY) {
       perches = findPerches(document, v);
@@ -87,8 +102,10 @@ export function startOverlay(settings: Settings): Overlay {
     if (scrolled || now - measured >= MEASURE_EVERY) {
       world = toWorld(v, perches.map((el) => el.getBoundingClientRect()));
       measured = now;
+      mischief.measure();
     }
-    brain = frame(brain, { cursor: cursor(v), world }, Math.min((now - last) / 1000, 0.05));
+    const dt = Math.min((now - last) / 1000, 0.05);
+    brain = mischief.step(frame(brain, { cursor: cursor(v), world }, dt), v, dt, quietly);
     last = now;
   }
 
@@ -118,6 +135,7 @@ export function startOverlay(settings: Settings): Overlay {
       const handle = (handles[i] ??= createHandle());
       handle.style.transform = `translate(${sheep.x - v.scrollX}px, ${sheep.y - v.scrollY - SIZE}px)`;
     });
+    mischief.draw(ctx, brain, v);
     for (const handle of handles.splice(brain.flock.length)) handle.remove();
   }
 
@@ -135,6 +153,7 @@ export function startOverlay(settings: Settings): Overlay {
 
   document.documentElement.append(host);
   setMuted(!settings.sound);
+  mischief.enabled = settings.mischief;
   simulate(performance.now(), view()); // the first sheep has to exist before commands work
   for (const name of restore(settings)) run(name);
   request = requestAnimationFrame(loop);
@@ -146,6 +165,7 @@ export function startOverlay(settings: Settings): Overlay {
       cancelAnimationFrame(request);
       removeEventListener("beforeprint", hide);
       removeEventListener("afterprint", show);
+      mischief.tidy();
       host.remove();
     },
   };
