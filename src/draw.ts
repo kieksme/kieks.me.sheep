@@ -48,9 +48,9 @@ function legs(ctx: Ctx, sheep: Sheep, t: number): void {
     }
     return;
   }
-  if (sheep.action === "fall") {
-    // In the air: legs tucked up while rising, kicking while falling
-    const rising = sheep.vy < 0;
+  if (sheep.action === "fall" || sheep.action === "ride") {
+    // In the air: legs tucked up while rising, kicking while falling. Riders keep their legs tucked.
+    const rising = sheep.vy < 0 || sheep.action === "ride";
     for (const [i, lx] of [-18, -7, 5, 15].entries()) {
       if (rising) ctx.fillRect(lx, -9, 5, 6);
       else {

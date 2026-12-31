@@ -5,7 +5,7 @@ import { SIZE, type Sheep } from "../src/sheep.js";
 
 const screen = { x: 0, y: 0, width: 800, height: 600 };
 const greeting = () => 0.9; // never hops
-const hopping = () => 0.1; // always hops
+const hopping = () => 0.3; // always hops
 
 const sheepAt = (x: number, dir: 1 | -1, action: Sheep["action"] = "walk", y = 300): Game => ({
   ...createGame(screen, () => 0.5),

@@ -14,6 +14,7 @@ export interface Game {
   grab: Point | null; // offset cursor → sheep when grabbed
   look: Look;
   landing: number; // s left of the landing squash, 0 = none
+  ride?: number; // index of the sheep this one rides on while in "ride"
 }
 
 export const POKE_CONTACT = 0.6; // s until contact
