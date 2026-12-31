@@ -117,7 +117,6 @@ function head(ctx: Ctx, x: number, y: number, eyes: "open" | "closed" | "happy" 
   }
 }
 
-/** `blend` mixes the pose from the previous action while `k` is below 1. */
 /** Light beam from the feet while the sheep is beamed away: a column rising and a ring on the floor. */
 function drawPortal(ctx: Ctx, progress: number): void {
   ctx.save();
@@ -153,6 +152,7 @@ function chargePose(t: number): Pose {
   return { ...p, headX: p.headX + 6, headY: p.headY + 10 };
 }
 
+/** `blend` mixes the pose from the previous action while `k` is below 1. */
 export function drawSheep(
   ctx: Ctx,
   sheep: Sheep,
