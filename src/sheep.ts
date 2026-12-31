@@ -17,6 +17,12 @@ export interface Sheep {
   wall?: Wall; // only while climbing
   /** 0..1 while rolling over the top edge of a window after a climb. Undefined otherwise. */
   corner?: number;
+  /** Seconds into the portal beam before the sheep reappears on another screen. Undefined otherwise. */
+  portal?: number;
+  /** Seconds since a rainbow rocket launch. Undefined otherwise. */
+  rocket?: number;
+  /** Seconds left of a bull charge: the sheep runs faster while it lasts. */
+  charge?: number;
   /** Seconds since the parachute opened. Undefined when there is no parachute. */
   chute?: number;
 }
@@ -25,6 +31,7 @@ export interface Dropping { x: number; y: number; vy: number; age: number }
 
 export const SIZE = 64;
 const SPEED = 40; // px/s
+export const CHARGE_SPEED = 120; // px/s while a bull charge lasts
 const GRAVITY = 900; // px/s²
 const CLIMB_SPEED = 30;
 const JUMP_SPEED = 220; // jump up to the bottom edge of a window
@@ -32,6 +39,10 @@ const JUMP_REACH = 200;
 const CLIMB_CHANCE = 0.5;
 const CORNER_TIME = 0.35; // s to roll over the top edge
 const SHOCK_TIME = 0.6; // s frozen with wide eyes when the floor vanishes
+export const PORTAL_TIME = 0.8; // s in the portal beam before reappearing on another screen
+const PORTAL_CHANCE = 0.01; // per action pick, only with more than one screen
+const ROCKET_CHANCE = 0.01; // per action pick: rare launch straight up with a rainbow trail
+const ROCKET_UP = 900; // px/s launch speed, peaks about 450 px above the floor
 const SLIP_TIME = 1.4; // s clinging to a ledge and sliding before letting go
 const SLIP_START = 25; // px/s, the first slide is slow
 const SLIP_ACCEL = 260; // px/s² so the slide speeds up
@@ -203,6 +214,18 @@ function beat(s: Sheep, world: World, ground: number, dt: number, random: () => 
   return null;
 }
 
+/** Reappear on the floor of another screen, at a random spot, facing a random way. */
+function arrive(s: Sheep, world: World, random: () => number): Sheep {
+  const center = s.x + SIZE / 2;
+  const here = world.screens.find((r) => spans(r, center) && s.y > r.y && s.y <= r.y + r.height + 1);
+  const others = world.screens.filter((r) => r !== here);
+  if (!others.length) return { ...s, portal: undefined };
+  const target = others[Math.floor(random() * others.length)];
+  const x = target.x + random() * Math.max(0, target.width - SIZE);
+  const y = groundBelow(x, target.y, world);
+  return { ...s, x, y, dir: random() < 0.5 ? 1 : -1, action: "idle", timer: 0.5, vy: 0, portal: undefined };
+}
+
 export function step(s: Sheep, world: World, dt: number, random: () => number = Math.random): Sheep {
   if (s.action === "climb" && s.wall) return climb(s, s.wall, world, dt);
   if (s.action === "climb" && s.corner !== undefined) {
@@ -227,8 +250,13 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
       vx = -vx;
     }
     return y === ground && vy > 0
-      ? { ...s, x, y, vx: 0, vy: 0, skip: undefined, action: "idle", timer: 0.5, chute: undefined }
-      : { ...s, x, y, vx, vy, action: "fall", chute: s.chute === undefined ? undefined : s.chute + dt };
+      ? { ...s, x, y, vx: 0, vy: 0, skip: undefined, action: "idle", timer: 0.5, chute: undefined, rocket: undefined }
+      : { ...s, x, y, vx, vy, action: "fall", chute: s.chute === undefined ? undefined : s.chute + dt, rocket: s.rocket === undefined ? undefined : s.rocket + dt };
+  }
+  if (s.portal !== undefined) {
+    // In the beam: stand still until it is time to reappear on another screen
+    const portal = s.portal + dt;
+    return portal < PORTAL_TIME ? { ...s, portal, vy: 0 } : arrive(s, world, random);
   }
   let { x, dir, action, timer } = s;
   timer -= dt;
@@ -236,6 +264,14 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
     action = pickAction(random());
     timer = durationFor(action, random());
     if (action === "walk" && random() < 0.3) dir = dir === 1 ? -1 : 1;
+    if (action !== "sleep" && world.screens.length > 1 && random() < PORTAL_CHANCE) {
+      // Portal: beam the sheep in place, it reappears on the floor of another screen
+      return { x, y: ground, dir, action: "idle", timer: PORTAL_TIME, vy: 0, portal: 0 };
+    }
+    if (action !== "sleep" && random() < ROCKET_CHANCE) {
+      // Rainbow rocket: launch straight up, the fall logic brings the sheep back down
+      return { x, y: ground - 2, dir, action: "fall", timer: 0, vy: -ROCKET_UP, vx: 0, rocket: 0 };
+    }
   }
   if (action === "walk") {
     // A gap with a ledge in reach: scrape the ground like a bull, then jump over it
@@ -249,7 +285,7 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
       const chute = random() < PARACHUTE_CHANCE ? 0 : undefined;
       return { x, y: ground, dir, action: "scrape", timer: SCRAPE_TIME, vx: dir * 40, vy: -JUMP_DOWN_UP, chute };
     }
-    const next = x + dir * SPEED * dt;
+    const next = x + dir * (s.charge === undefined ? SPEED : CHARGE_SPEED) * dt;
     const here: Sheep = { x, y: ground, dir, action, timer, vy: 0 };
     const wall = wallAhead(x, next, ground, dir, world.walls ?? []);
     if (wall && random() < CLIMB_CHANCE) return grabWall(here, wall);
@@ -260,5 +296,6 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
       dir = dir === 1 ? -1 : 1;
     }
   }
-  return { x, y: ground, dir, action, timer, vy: 0 };
+  const charge = s.charge === undefined || s.charge - dt <= 0 ? undefined : s.charge - dt;
+  return { x, y: ground, dir, action, timer, vy: 0, charge };
 }

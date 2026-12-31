@@ -1,0 +1,6 @@
+{
+  "identifier": "dev",
+  "description": "The developer toolbar only sends commands as events",
+  "windows": ["dev"],
+  "permissions": ["core:event:default"]
+}
