@@ -115,7 +115,7 @@ export function command(brain: Brain, name: string, random: () => number = Math.
     if (flock.length <= 1) return brain;
     return { ...brain, held: held === flock.length - 1 ? null : held, flock: flock.slice(0, -1) };
   }
-  if (["fart", "poop", "eat", "sleep"].includes(name)) return everyone((game) => act(game, name as Action));
+  if (["fart", "poop", "eat", "sleep", "bath"].includes(name)) return everyone((game) => act(game, name as Action));
   const look = parseLook(name);
   if (look) return everyone((game) => ({ ...game, look: { ...game.look, ...look } }));
   return brain;

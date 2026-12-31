@@ -28,7 +28,7 @@ export function greet(flock: Game[], random: () => number = Math.random): Game[]
       const dir = gap > 0 ? 1 : -1;
       if (walker.dir !== dir) continue; // walking away, nothing to greet
       const roll = random();
-      if (roll < RIDE_CHANCE) {
+      if (roll < RIDE_CHANCE && other.action !== "bath") {
         // Jump onto the other sheep's back and ride along
         const sheep: Sheep = { ...walker, dir, action: "ride", timer: RIDE_TIME, x: other.x, y: other.y - RIDE_HEIGHT };
         result[i] = { ...result[i], sheep, ride: j };
