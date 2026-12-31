@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Typed client for the local sheep.exe API: list, add, steer and watch the sheep.",
   "type": "module",
+  "sideEffects": false,
   "license": "MIT",
   "repository": {
     "type": "git",
