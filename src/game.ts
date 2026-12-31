@@ -3,8 +3,9 @@ import { floorAt, SIZE, step, stepDropping, type Action, type Dropping, type Rec
 
 export interface Point { x: number; y: number }
 export interface Finger { t: number; dir: 1 | -1; x: number; y: number }
-export interface Look { wool: string; scale: number }
-export const DEFAULT_LOOK: Look = { wool: "#f4f1ea", scale: 1 };
+export type Animal = "sheep" | "duck";
+export interface Look { wool: string; scale: number; animal: Animal }
+export const DEFAULT_LOOK: Look = { wool: "#f4f1ea", scale: 1, animal: "sheep" };
 
 export interface Game {
   sheep: Sheep;

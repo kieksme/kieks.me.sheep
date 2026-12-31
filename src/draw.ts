@@ -123,6 +123,16 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
     ctx.scale(sx, sy);
   }
   if (action === "bath") bathBack(ctx);
+  if (look.animal === "duck") {
+    drawDuck(ctx, sheep, t);
+    // Duck in the tub: same water and shower as the sheep
+    if (action === "bath") {
+      bathFront(ctx, t);
+      shower(ctx, t);
+    }
+    ctx.restore();
+    return;
+  }
   legs(ctx, sheep, t);
 
   if (action === "sleep") {
@@ -186,6 +196,52 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
 export function drawDropping(ctx: Ctx, d: Dropping): void {
   if (d.age < 0.8) return; // only visible once the pellet has landed
   for (const [dx, dy] of [[-4, -3], [4, -3], [0, -8]]) circle(ctx, d.x + dx, d.y + dy, 4, "#5a3a22");
+}
+
+/** Duck: yellow body, orange beak and feet. It walks, sleeps with its head tucked and eats by dipping the head. */
+function drawDuck(ctx: Ctx, sheep: Sheep, t: number): void {
+  const { action } = sheep;
+  const walking = action === "walk";
+  const bob = walking ? Math.abs(Math.sin(t / 110)) * 2 : 0;
+  const swing = walking ? Math.sin(t / 110) * 3 : 0;
+  ctx.fillStyle = "#f08c1e";
+  ctx.fillRect(18 + swing, -6, 4, 6);
+  ctx.fillRect(28 - swing, -6, 4, 6);
+  ctx.fillStyle = "#f5d547";
+  ctx.beginPath();
+  ctx.moveTo(8, -20 - bob);
+  ctx.lineTo(0, -26 - bob);
+  ctx.lineTo(8, -14 - bob);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(24, -16 - bob, 18, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#e0b82c";
+  ctx.beginPath();
+  ctx.ellipse(20, -16 - bob, 9, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Head: up normally, tucked when asleep, dipping to the grass when eating
+  const dip = action === "eat" ? (1 - Math.cos(((t / 1100) % 1) * Math.PI * 2)) / 2 : 0;
+  const hx = 38;
+  const hy = action === "sleep" ? -14 : -30 + dip * 16 - bob;
+  circle(ctx, hx, hy, 8, "#f5d547");
+  ctx.fillStyle = "#f08c1e";
+  ctx.beginPath();
+  ctx.moveTo(hx + 6, hy - 2);
+  ctx.lineTo(hx + 14, hy + 1);
+  ctx.lineTo(hx + 6, hy + 3);
+  ctx.closePath();
+  ctx.fill();
+  if (action === "sleep") {
+    ctx.strokeStyle = DARK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(hx + 1, hy - 2);
+    ctx.lineTo(hx + 4, hy - 2);
+    ctx.stroke();
+  } else {
+    circle(ctx, hx + 3, hy - 2, 1.6, DARK);
+  }
 }
 
 /** Tub wall behind the sheep, drawn before the legs. */
