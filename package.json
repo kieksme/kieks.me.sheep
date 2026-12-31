@@ -14,9 +14,11 @@
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "test:sdk": "pnpm -C packages/sdk test",
     "build:sdk": "pnpm -C packages/sdk build",
+    "test:extension": "pnpm -C packages/extension test",
+    "build:extension": "pnpm -C packages/extension build",
     "lint": "eslint .",
     "lint:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && pnpm -C packages/extension typecheck"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

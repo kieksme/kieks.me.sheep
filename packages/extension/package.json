@@ -1,0 +1,24 @@
+{
+  "name": "@kieksme/sheep-extension",
+  "version": "0.0.0",
+  "description": "sheep.exe as a browser extension for Chrome, Edge and Safari.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "package": "pnpm build && node scripts/zip.ts",
+    "package:safari": "pnpm build && bash scripts/safari.sh",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
