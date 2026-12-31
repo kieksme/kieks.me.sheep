@@ -7,6 +7,7 @@ import { carry } from "./ride.js";
 import { kickBall, spawnBall, stepBall, type Ball } from "./ball.js";
 import { grow, munch, type Flower } from "./flowers.js";
 import { toPlatforms, toWalls, type Bounds } from "./windows.js";
+import { newEntry, tickSay, type Entry } from "./roster.js";
 
 /** Upper limit for the number of sheep in the flock. */
 export const MAX_SHEEP = 10;
@@ -20,6 +21,8 @@ export interface WorldUpdate { screens: Screen[]; windows: Bounds[]; dock: [stri
 export interface Frame { cursor: Point; world: WorldUpdate | null }
 export interface Brain {
   flock: Game[];
+  roster: Entry[]; // same length and order as the flock: stable ID, name, status, speech
+  serial: number; // last sheep number handed out, so IDs are never reused
   held: number | null; // index of the sheep being dragged
   screens: Screen[];
   world: World;
@@ -31,16 +34,48 @@ export interface Brain {
 }
 
 export const createBrain = (): Brain => ({
-  flock: [], held: null, screens: [], world: { screens: [], platforms: [] }, dock: null, cursor: { x: 0, y: 0 },
+  flock: [], roster: [], serial: 0, held: null, screens: [], world: { screens: [], platforms: [] }, dock: null, cursor: { x: 0, y: 0 },
   velocity: { x: 0, y: 0 },
   flowers: [],
   ball: null,
 });
 
+/** Adds a sheep at the end of the flock and gives it the next stable ID. */
+export function appendSheep(brain: Brain, screen: Rect, random: () => number = Math.random): Brain {
+  const serial = brain.serial + 1;
+  return {
+    ...brain,
+    flock: [...brain.flock, createGame(screen, random)],
+    roster: [...brain.roster, newEntry(serial)],
+    serial,
+  };
+}
+
+/**
+ * Removes the sheep at `index`. A rider on it falls off, and riders on sheep after it
+ * point one index lower. The held index moves the same way.
+ */
+export function removeAt(brain: Brain, index: number): Brain {
+  const { held } = brain;
+  const flock = brain.flock
+    .map((game) => {
+      if (game.ride === undefined) return game;
+      if (game.ride === index) {
+        return { ...game, ride: undefined, sheep: { ...game.sheep, action: "fall" as const, timer: 0, vx: 0, vy: 0, skip: undefined } };
+      }
+      return game.ride > index ? { ...game, ride: game.ride - 1 } : game;
+    })
+    .filter((_, i) => i !== index);
+  let nextHeld = held;
+  if (held === index) nextHeld = null;
+  else if (held !== null && held > index) nextHeld = held - 1;
+  return { ...brain, flock, roster: brain.roster.filter((_, i) => i !== index), held: nextHeld };
+}
+
 const SMOOTHING = 0.5; // weight of the newest sample
 
 export function frame(brain: Brain, data: Frame, dt: number, random: () => number = Math.random): Brain {
-  let { flock, screens, world, dock } = brain;
+  let { flock, screens, world, dock, roster, serial } = brain;
   if (data.world) {
     screens = data.world.screens;
     world = { ...world, screens, platforms: toPlatforms(data.world.windows), walls: toWalls(data.world.windows) };
@@ -49,7 +84,9 @@ export function frame(brain: Brain, data: Frame, dt: number, random: () => numbe
   // Know the world before simulating, otherwise the sheep falls past windows at startup
   if (!screens.length) return { ...brain, cursor: data.cursor };
   world = { ...world, dock: dockRect(world.dock ?? null, data.cursor, screens, dock) };
-  if (!flock.length) flock = [createGame(screens[0], random)];
+  if (!flock.length) {
+    ({ flock, roster, serial } = appendSheep({ ...brain, flock, roster, serial }, screens[0], random));
+  }
   // Riders follow their carriers instead of walking on their own
   const previous = flock;
   const riding = carry(previous, dt);
@@ -70,7 +107,8 @@ export function frame(brain: Brain, data: Frame, dt: number, random: () => numbe
   flock = munched.flock;
   // The ball rolls on the same floors as the sheep and gets kicked by walkers
   const ball = brain.ball ? kickBall(flock, stepBall(brain.ball, world, dt)) : null;
-  return { ...brain, flock, screens, world, dock, cursor: data.cursor, velocity, flowers: munched.flowers, ball };
+  roster = tickSay(roster, dt);
+  return { ...brain, flock, roster, serial, screens, world, dock, cursor: data.cursor, velocity, flowers: munched.flowers, ball };
 }
 
 /** Index of the overlay that should accept clicks right now; otherwise all pass through. */
@@ -83,7 +121,7 @@ export function interactiveOverlay({ flock, cursor, screens }: Brain): number | 
 }
 
 /** Parses effect commands such as `wool:#f7b6cf` or `scale:1.5`. Invalid values give null. */
-function parseLook(name: string): Partial<Look> | null {
+export function parseLook(name: string): Partial<Look> | null {
   if (name.startsWith("wool:")) {
     const wool = name.slice("wool:".length);
     return HEX_COLOR.test(wool) ? { wool } : null;
@@ -124,11 +162,11 @@ export function command(brain: Brain, name: string, random: () => number = Math.
   }
   if (name === "add") {
     if (flock.length >= MAX_SHEEP) return brain;
-    return { ...brain, flock: [...flock, createGame(world.screens[0], random)] };
+    return appendSheep(brain, world.screens[0], random);
   }
   if (name === "remove") {
     if (flock.length <= 1) return brain;
-    return { ...brain, held: held === flock.length - 1 ? null : held, flock: flock.slice(0, -1) };
+    return removeAt(brain, flock.length - 1);
   }
   if (["fart", "poop", "eat", "sleep", "bath"].includes(name)) return everyone((game) => act(game, name as Action));
   const look = parseLook(name);
