@@ -48,9 +48,9 @@ function legs(ctx: Ctx, sheep: Sheep, t: number): void {
     }
     return;
   }
-  if (sheep.action === "fall") {
-    // In the air: legs tucked up while rising, kicking while falling
-    const rising = sheep.vy < 0;
+  if (sheep.action === "fall" || sheep.action === "ride") {
+    // In the air: legs tucked up while rising, kicking while falling. Riders keep their legs tucked.
+    const rising = sheep.vy < 0 || sheep.action === "ride";
     for (const [i, lx] of [-18, -7, 5, 15].entries()) {
       if (rising) ctx.fillRect(lx, -9, 5, 6);
       else {
@@ -122,8 +122,14 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
     const { sx, sy } = squash(landing);
     ctx.scale(sx, sy);
   }
+  if (action === "bath") bathBack(ctx);
   if (look.animal === "duck") {
     drawDuck(ctx, sheep, t);
+    // Duck in the tub: same water and shower as the sheep
+    if (action === "bath") {
+      bathFront(ctx, t);
+      shower(ctx, t);
+    }
     ctx.restore();
     return;
   }
@@ -173,6 +179,13 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
     const strain = Math.abs(Math.sin(t / 260));
     body(ctx, strain * 2.5, 0, wool);
     head(ctx, 24, -38 + strain * 2.5, strain > 0.7 ? "wide" : "closed");
+  } else if (action === "bath") {
+    // Sitting in the tub: body bobs, head up and happy, foam on the wool
+    body(ctx, 0, Math.sin(t / 300) * 0.8, wool);
+    head(ctx, 24, -38, "happy");
+    for (const [fx, fy] of [[4, -26], [16, -31], [28, -25]]) circle(ctx, fx, fy, 2.5, "#ffffff");
+    bathFront(ctx, t);
+    shower(ctx, t);
   } else {
     body(ctx, 0, 0, wool);
     head(ctx, 24, -38, action === "idle" && t % 3000 < 150 ? "closed" : "open");
@@ -229,6 +242,52 @@ function drawDuck(ctx: Ctx, sheep: Sheep, t: number): void {
   } else {
     circle(ctx, hx + 3, hy - 2, 1.6, DARK);
   }
+}
+
+/** Tub wall behind the sheep, drawn before the legs. */
+function bathBack(ctx: Ctx): void {
+  ctx.fillStyle = "#dfe9ef";
+  ctx.fillRect(-10, -40, 72, 26);
+}
+
+/** Water covering the legs with a moving surface, a rim in front and rising bubbles. */
+function bathFront(ctx: Ctx, t: number): void {
+  ctx.globalAlpha = 0.8;
+  ctx.fillStyle = "#5aa0dc";
+  ctx.beginPath();
+  ctx.moveTo(-10, -16);
+  for (let x = -10; x <= 62; x += 6) ctx.lineTo(x, -16 + Math.sin(t / 180 + x / 9) * 1.5);
+  ctx.lineTo(62, 0);
+  ctx.lineTo(-10, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#c9d6df";
+  ctx.fillRect(-12, -18, 76, 3);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 3; i++) {
+    const phase = (t / 1400 + i / 3) % 1;
+    ctx.globalAlpha = 1 - phase;
+    ctx.beginPath();
+    ctx.arc(12 + i * 18, -14 - phase * 30, 2 + i * 0.5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** Shower head above the tub with drops falling onto the sheep. */
+function shower(ctx: Ctx, t: number): void {
+  ctx.fillStyle = "#8a95a0";
+  ctx.fillRect(-26, -84, 3, 40);
+  ctx.fillRect(-34, -88, 18, 5);
+  for (let i = 0; i < 5; i++) {
+    const phase = (t / 500 + i / 5) % 1;
+    ctx.globalAlpha = 1 - phase * 0.5;
+    ctx.fillStyle = "#7ec8f0";
+    ctx.fillRect(-30 + i * 5, -82 + phase * 64, 1.5, 4);
+  }
+  ctx.globalAlpha = 1;
 }
 
 /** A small flower standing on an edge: green stem, pink petals, yellow centre. */

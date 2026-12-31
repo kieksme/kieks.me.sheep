@@ -3,6 +3,7 @@ import { dockRect, parseDock, type DockSettings } from "./dock.js";
 import { act, createGame, grab, hitSheep, land, poke, release, tick, type Game, type Look, type Point } from "./game.js";
 import type { Action, Rect, World } from "./sheep.js";
 import { greet } from "./flock.js";
+import { carry } from "./ride.js";
 import { grow, munch, type Flower } from "./flowers.js";
 import { toPlatforms, toWalls, type Bounds } from "./windows.js";
 
@@ -46,9 +47,11 @@ export function frame(brain: Brain, data: Frame, dt: number, random: () => numbe
   if (!screens.length) return { ...brain, cursor: data.cursor };
   world = { ...world, dock: dockRect(world.dock ?? null, data.cursor, screens, dock) };
   if (!flock.length) flock = [createGame(screens[0], random)];
-  const before = flock;
+  // Riders follow their carriers instead of walking on their own
+  const previous = flock;
+  const riding = carry(previous, dt);
   flock = greet(
-    flock.map((game, i) => land(before[i], tick(game, world, dt, data.cursor, random), dt)),
+    riding.map((game, i) => (game.sheep.action === "ride" ? game : land(previous[i], tick(game, world, dt, data.cursor, random), dt))),
     random,
   );
   const raw = dt > 0
@@ -116,7 +119,7 @@ export function command(brain: Brain, name: string, random: () => number = Math.
     if (flock.length <= 1) return brain;
     return { ...brain, held: held === flock.length - 1 ? null : held, flock: flock.slice(0, -1) };
   }
-  if (["fart", "poop", "eat", "sleep"].includes(name)) return everyone((game) => act(game, name as Action));
+  if (["fart", "poop", "eat", "sleep", "bath"].includes(name)) return everyone((game) => act(game, name as Action));
   const look = parseLook(name);
   if (look) return everyone((game) => ({ ...game, look: { ...game.look, ...look } }));
   return brain;

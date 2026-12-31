@@ -15,6 +15,7 @@ export interface Game {
   grab: Point | null; // offset cursor → sheep when grabbed
   look: Look;
   landing: number; // s left of the landing squash, 0 = none
+  ride?: number; // index of the sheep this one rides on while in "ride"
 }
 
 export const POKE_CONTACT = 0.6; // s until contact
@@ -48,7 +49,9 @@ export function hitSheep(s: Sheep, p: Point): boolean {
   return p.x >= s.x && p.x <= s.x + SIZE && p.y >= s.y - SIZE && p.y <= s.y;
 }
 
-const standing = (s: Sheep): boolean => s.action !== "fall" && s.action !== "drag" && s.action !== "climb";
+/** Bathing sheep sit still in the tub: no poking, no menu actions until the bath is over. */
+export const BATH_TIME = 8; // s in the tub
+const standing = (s: Sheep): boolean => s.action !== "fall" && s.action !== "drag" && s.action !== "climb" && s.action !== "bath";
 
 function withDropping(game: Game, sheep: Sheep): Dropping[] {
   if (sheep.action !== "poop" || game.sheep.action === "poop") return game.droppings;
@@ -92,7 +95,7 @@ export function release(game: Game, screens: Rect[], velocity: Point = { x: 0, y
 /** Menu action, e.g. sleep. */
 export function act(game: Game, action: Action): Game {
   if (!standing(game.sheep)) return game;
-  const sheep: Sheep = { ...game.sheep, action, timer: action === "sleep" ? 8 : 3 };
+  const sheep: Sheep = { ...game.sheep, action, timer: action === "sleep" ? 8 : action === "bath" ? BATH_TIME : 3 };
   return { ...game, sheep, droppings: withDropping(game, sheep) };
 }
 
