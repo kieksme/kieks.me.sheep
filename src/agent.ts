@@ -3,7 +3,7 @@
  * `done` or `skipped` with a reason, so an agent knows what happened.
  */
 import { appendSheep, MAX_SHEEP, parseLook, removeAt, type Brain } from "./brain.js";
-import { act, poke, type Game } from "./game.js";
+import { act, newLook, poke, type Game } from "./game.js";
 import { isStatus, SAY_TIME, validName, validText } from "./roster.js";
 import type { Rect } from "./sheep.js";
 
@@ -72,7 +72,7 @@ export function sheepStatus(brain: Brain, id: string, status: string): Outcome {
 export function sheepAdd(brain: Brain, name: string, screen: Rect, random: () => number = Math.random): Outcome {
   if (!validName(name)) return skipped(brain, "invalid");
   if (brain.flock.length >= MAX_SHEEP) return skipped(brain, "flock-full");
-  const added = appendSheep(brain, screen, random);
+  const added = appendSheep(brain, screen, random, newLook(random));
   const last = added.roster.length - 1;
   const roster = added.roster.map((entry, i) => (i === last ? { ...entry, name } : entry));
   return done({ ...added, roster }, added.roster[last].id);

@@ -6,6 +6,13 @@ export interface Finger { t: number; dir: 1 | -1; x: number; y: number }
 export type Animal = "sheep" | "duck";
 export interface Look { wool: string; scale: number; animal: Animal }
 export const DEFAULT_LOOK: Look = { wool: "#f4f1ea", scale: 1, animal: "sheep" };
+export const BLACK_SHEEP_CHANCE = 0.05; // share of added sheep that come out black
+export const BLACK_WOOL = "#2b2b30";
+
+/** Look for a sheep that joins the flock: rarely black, otherwise the default look. */
+export function newLook(random: () => number = Math.random): Look {
+  return random() < BLACK_SHEEP_CHANCE ? { ...DEFAULT_LOOK, wool: BLACK_WOOL } : DEFAULT_LOOK;
+}
 
 export interface Game {
   sheep: Sheep;
@@ -51,7 +58,7 @@ export function hitSheep(s: Sheep, p: Point): boolean {
 
 /** Bathing sheep sit still in the tub: no poking, no menu actions until the bath is over. */
 export const BATH_TIME = 8; // s in the tub
-const standing = (s: Sheep): boolean => s.action !== "fall" && s.action !== "drag" && s.action !== "climb" && s.action !== "bath";
+const standing = (s: Sheep): boolean => !["fall", "drag", "climb", "bath", "shock"].includes(s.action);
 
 function withDropping(game: Game, sheep: Sheep): Dropping[] {
   if (sheep.action !== "poop" || game.sheep.action === "poop") return game.droppings;

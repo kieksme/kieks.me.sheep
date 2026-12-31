@@ -1,6 +1,6 @@
 /** Connects messages from the Rust backend to the flock. Runs only in the first overlay. */
 import { dockRect, parseDock, type DockSettings } from "./dock.js";
-import { act, createGame, grab, hitSheep, land, poke, release, tick, type Game, type Look, type Point } from "./game.js";
+import { act, createGame, DEFAULT_LOOK, grab, hitSheep, land, newLook, poke, release, tick, type Game, type Look, type Point } from "./game.js";
 import { SIZE, type Action, type Rect, type World } from "./sheep.js";
 import { greet } from "./flock.js";
 import { carry } from "./ride.js";
@@ -41,11 +41,11 @@ export const createBrain = (): Brain => ({
 });
 
 /** Adds a sheep at the end of the flock and gives it the next stable ID. */
-export function appendSheep(brain: Brain, screen: Rect, random: () => number = Math.random): Brain {
+export function appendSheep(brain: Brain, screen: Rect, random: () => number = Math.random, look: Look = DEFAULT_LOOK): Brain {
   const serial = brain.serial + 1;
   return {
     ...brain,
-    flock: [...brain.flock, createGame(screen, random)],
+    flock: [...brain.flock, createGame(screen, random, look)],
     roster: [...brain.roster, newEntry(serial)],
     serial,
   };
@@ -162,7 +162,7 @@ export function command(brain: Brain, name: string, random: () => number = Math.
   }
   if (name === "add") {
     if (flock.length >= MAX_SHEEP) return brain;
-    return appendSheep(brain, world.screens[0], random);
+    return appendSheep(brain, world.screens[0], random, newLook(random));
   }
   if (name === "remove") {
     if (flock.length <= 1) return brain;
