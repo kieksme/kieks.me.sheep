@@ -1,9 +1,10 @@
 /** Connects messages from the Rust backend to the flock. Runs only in the first overlay. */
 import { dockRect, parseDock, type DockSettings } from "./dock.js";
 import { act, createGame, grab, hitSheep, land, poke, release, tick, type Game, type Look, type Point } from "./game.js";
-import type { Action, Rect, World } from "./sheep.js";
+import { SIZE, type Action, type Rect, type World } from "./sheep.js";
 import { greet } from "./flock.js";
 import { carry } from "./ride.js";
+import { kickBall, spawnBall, stepBall, type Ball } from "./ball.js";
 import { grow, munch, type Flower } from "./flowers.js";
 import { toPlatforms, toWalls, type Bounds } from "./windows.js";
 
@@ -26,12 +27,14 @@ export interface Brain {
   cursor: Point;
   velocity: Point; // smoothed pointer velocity in px/s, used for throws
   flowers: Flower[];
+  ball: Ball | null; // the football, when it is switched on
 }
 
 export const createBrain = (): Brain => ({
   flock: [], held: null, screens: [], world: { screens: [], platforms: [] }, dock: null, cursor: { x: 0, y: 0 },
   velocity: { x: 0, y: 0 },
   flowers: [],
+  ball: null,
 });
 
 const SMOOTHING = 0.5; // weight of the newest sample
@@ -65,7 +68,9 @@ export function frame(brain: Brain, data: Frame, dt: number, random: () => numbe
   const grown = grow(brain.flowers, world.dock, dt, random);
   const munched = munch(flock, grown);
   flock = munched.flock;
-  return { ...brain, flock, screens, world, dock, cursor: data.cursor, velocity, flowers: munched.flowers };
+  // The ball rolls on the same floors as the sheep and gets kicked by walkers
+  const ball = brain.ball ? kickBall(flock, stepBall(brain.ball, world, dt)) : null;
+  return { ...brain, flock, screens, world, dock, cursor: data.cursor, velocity, flowers: munched.flowers, ball };
 }
 
 /** Index of the overlay that should accept clicks right now; otherwise all pass through. */
@@ -111,6 +116,12 @@ export function command(brain: Brain, name: string, random: () => number = Math.
     return { ...brain, held: null, flock: flock.map((game, i) => (i === held ? release(game, world.screens, velocity) : game)) };
   }
   if (name === "poke") return everyone((game) => poke(game, random));
+  if (name === "ball") {
+    // Switch the ball on next to the first sheep, or off again
+    if (brain.ball) return { ...brain, ball: null };
+    const { sheep } = flock[0];
+    return { ...brain, ball: spawnBall(sheep.x + SIZE / 2 + sheep.dir * SIZE, sheep.y) };
+  }
   if (name === "add") {
     if (flock.length >= MAX_SHEEP) return brain;
     return { ...brain, flock: [...flock, createGame(world.screens[0], random)] };

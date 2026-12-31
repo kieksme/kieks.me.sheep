@@ -207,6 +207,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             &item("sleep", "Sleep")?,
             &item("bath", "Bath")?,
             &item("poke", "Poke")?,
+            &item("ball", "Ball")?,
             &PredefinedMenuItem::separator(app)?,
             &item("add", "Add sheep")?,
             &item("remove", "Remove sheep")?,
