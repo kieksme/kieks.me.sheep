@@ -1,6 +1,6 @@
 /** Connects messages from the Rust backend to the flock. Runs only in the first overlay. */
 import { dockRect, parseDock, type DockSettings } from "./dock.js";
-import { act, createGame, grab, hitSheep, land, poke, release, tick, type Game, type Look, type Point } from "./game.js";
+import { act, createGame, grab, hitSheep, land, newLook, poke, release, tick, type Game, type Look, type Point } from "./game.js";
 import { SIZE, type Action, type Rect, type World } from "./sheep.js";
 import { greet } from "./flock.js";
 import { carry } from "./ride.js";
@@ -124,7 +124,7 @@ export function command(brain: Brain, name: string, random: () => number = Math.
   }
   if (name === "add") {
     if (flock.length >= MAX_SHEEP) return brain;
-    return { ...brain, flock: [...flock, createGame(world.screens[0], random)] };
+    return { ...brain, flock: [...flock, createGame(world.screens[0], random, newLook(random))] };
   }
   if (name === "remove") {
     if (flock.length <= 1) return brain;
