@@ -57,7 +57,7 @@ describe("brain", () => {
     let brain = command(landed(), "add", calm);
     brain = command(brain, "wool:#b5d8f7");
     brain = command(brain, "scale:1.5");
-    for (const game of brain.flock) expect(game.look).toEqual({ wool: "#b5d8f7", scale: 1.5 });
+    for (const game of brain.flock) expect(game.look).toEqual({ wool: "#b5d8f7", scale: 1.5, animal: "sheep" });
     expect(command(brain, "scale:huge")).toBe(brain);
     expect(command(brain, "wool:red")).toBe(brain);
   });

@@ -80,6 +80,10 @@ function parseLook(name: string): Partial<Look> | null {
     const wool = name.slice("wool:".length);
     return HEX_COLOR.test(wool) ? { wool } : null;
   }
+  if (name.startsWith("animal:")) {
+    const animal = name.slice("animal:".length);
+    return animal === "sheep" || animal === "duck" ? { animal } : null;
+  }
   if (name.startsWith("scale:")) {
     const scale = Number(name.slice("scale:".length));
     return Number.isFinite(scale) && scale >= MIN_SCALE && scale <= MAX_SCALE ? { scale } : null;
