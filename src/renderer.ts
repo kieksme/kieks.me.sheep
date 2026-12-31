@@ -2,14 +2,15 @@ import { invoke } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { command, createBrain, frame, interactiveOverlay, type Frame, type Screen } from "./brain.js";
-import { drawDropping, drawFinger, drawFlower, drawSheep } from "./draw.js";
+import { drawBall, drawDropping, drawFinger, drawFlower, drawSheep } from "./draw.js";
+import type { Ball } from "./ball.js";
 import { maybeBleat, setMuted } from "./sound.js";
 import type { Flower } from "./flowers.js";
 import type { Finger, Look } from "./game.js";
 import type { Dropping, Sheep } from "./sheep.js";
 
 interface Member { sheep: Sheep; droppings: Dropping[]; finger: Finger | null; look: Look; landing: number }
-interface State { flock: Member[]; screens: Screen[]; flowers: Flower[] }
+interface State { flock: Member[]; screens: Screen[]; flowers: Flower[]; ball: Ball | null }
 
 const index = Number(getCurrentWebviewWindow().label.replace("overlay-", ""));
 const canvas = document.querySelector("canvas")!;
@@ -27,7 +28,7 @@ function resize(): void {
 
 const previousLanding: number[] = [];
 
-function draw({ flock, screens, flowers }: State): void {
+function draw({ flock, screens, flowers, ball }: State): void {
   const screen = screens[index];
   if (!screen) return;
   // A sheep that just touched down bleats: after a poke, a throw or a leap
@@ -40,6 +41,7 @@ function draw({ flock, screens, flowers }: State): void {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(scale, 0, 0, scale, -screen.x * scale, -screen.y * scale);
   for (const flower of flowers) drawFlower(ctx, flower);
+  if (ball) drawBall(ctx, ball);
   for (const { sheep, droppings, finger, look, landing } of flock) {
     for (const d of droppings) drawDropping(ctx, d);
     drawSheep(ctx, sheep, performance.now(), look, landing);
@@ -68,7 +70,7 @@ async function runBrain(): Promise<void> {
       interactive = wanted;
       invoke("set_interactive", { index: wanted }).catch(fail);
     }
-    emit("state", { flock: brain.flock, screens: brain.screens, flowers: brain.flowers } satisfies State).catch(fail);
+    emit("state", { flock: brain.flock, screens: brain.screens, flowers: brain.flowers, ball: brain.ball } satisfies State).catch(fail);
   });
   // From now on Rust may send screens and windows
   await invoke("ready");

@@ -1,6 +1,7 @@
 /** Hand-drawn graphics. The finger is the path from the kieks.me logo. */
 import { DEFAULT_LOOK, LANDING_TIME, POKE_CONTACT, POKE_END, type Finger, type Look } from "./game.js";
 import type { Flower } from "./flowers.js";
+import { BALL_R, type Ball } from "./ball.js";
 import { SIZE, type Dropping, type Sheep } from "./sheep.js";
 
 type Ctx = CanvasRenderingContext2D;
@@ -288,6 +289,24 @@ function shower(ctx: Ctx, t: number): void {
     ctx.fillRect(-30 + i * 5, -82 + phase * 64, 1.5, 4);
   }
   ctx.globalAlpha = 1;
+}
+
+/** Football: white ball with dark patches, a shadow on the floor, and spin while it rolls. */
+export function drawBall(ctx: Ctx, ball: Ball): void {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+  ctx.beginPath();
+  ctx.ellipse(ball.x, ball.y, BALL_R, 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.save();
+  ctx.translate(ball.x, ball.y - BALL_R);
+  ctx.rotate(ball.spin);
+  circle(ctx, 0, 0, BALL_R, "#f7f7f2");
+  circle(ctx, 0, 0, 3, DARK);
+  for (let i = 0; i < 5; i++) {
+    const angle = (i * Math.PI * 2) / 5;
+    circle(ctx, Math.cos(angle) * 5, Math.sin(angle) * 5, 1.8, DARK);
+  }
+  ctx.restore();
 }
 
 /** A small flower standing on an edge: green stem, pink petals, yellow centre. */
