@@ -146,6 +146,11 @@ export function drawSheep(
     const { sx, sy } = squash(landing);
     ctx.scale(sx, sy);
   }
+  if (landing > 0 && action !== "climb") {
+    // Dust cloud where the sheep touched down, fading with the squash
+    const k = landing / LANDING_TIME;
+    for (const dx of [-18, 0, 18]) circle(ctx, dx * (1 + (1 - k)), -2, 3 + (1 - k) * 4, `rgba(200, 190, 170, ${(0.6 * k).toFixed(2)})`);
+  }
   if (action === "bath") bathBack(ctx);
   if (look.animal === "duck") {
     drawDuck(ctx, sheep, t);
@@ -192,7 +197,7 @@ export function drawSheep(
     body(ctx, p.drop, p.lift, wool);
     head(ctx, p.headX, p.headY, "closed");
     circle(ctx, -26, -12 + ((t / 25) % 12), 3, "#5a3a22");
-  } else if (action === "drag" || action === "fall") {
+  } else if (action === "drag" || action === "fall" || action === "slip") {
     body(ctx, p.drop, p.lift, wool);
     head(ctx, p.headX, p.headY, "wide");
   } else if (action === "climb") {
@@ -203,6 +208,19 @@ export function drawSheep(
     ctx.globalAlpha = 1 - phase;
     circle(ctx, p.headX + 12 + phase * 6, p.headY - 6 - phase * 10, 2 + phase * 2, "#ffffff");
     ctx.globalAlpha = 1;
+  } else if (action === "scrape") {
+    // Hooves dig into the ground before the jump: eyes narrowed, a little dust
+    body(ctx, p.drop, p.lift, wool);
+    head(ctx, p.headX, p.headY, "squint");
+    const scrape = Math.sin(t / 60) * 2;
+    ctx.strokeStyle = "#b8a68a";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (const dx of [-4, 10, 24]) {
+      ctx.moveTo(dx + scrape, 0);
+      ctx.lineTo(dx + 6 + scrape, -4);
+    }
+    ctx.stroke();
   } else if (action === "shock") {
     // Frozen mid-step: eyes wide, a flash of "!" above the head
     body(ctx, p.drop, p.lift, wool);

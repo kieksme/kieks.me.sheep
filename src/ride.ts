@@ -7,7 +7,7 @@ const HOP_OFF_VY = -200; // px/s, upwards
 const HOP_OFF_VX = 120; // px/s, sideways
 
 /** Sheep that can carry a rider: standing or sitting, not falling, dragged, climbing or riding. */
-const carriable = (s: Sheep): boolean => !["fall", "drag", "climb", "ride", "bath", "shock"].includes(s.action);
+const carriable = (s: Sheep): boolean => !["fall", "drag", "climb", "ride", "bath", "shock", "scrape", "slip"].includes(s.action);
 
 /** Moves riders with their carriers. A rider hops off when the carrier is gone or the ride is over. */
 export function carry(flock: Game[], dt: number): Game[] {
