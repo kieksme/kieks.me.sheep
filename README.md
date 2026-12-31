@@ -41,7 +41,7 @@ The UI has a strict CSP and may only use events.
 
 ### Developer access (local API)
 
-Off by default. Turn it on in the tray with **Developer access**. Then sheep.exe listens on
+Off by default. Turn it on in the tray with **Developer access**, or start sheep.exe with `--developer-access`. Then sheep.exe listens on
 `127.0.0.1` only, on a free port, and writes its URL and a bearer token to `api.json` in the app
 config folder (owner-only on Unix). Turning it off stops the listener and deletes that file.
 
