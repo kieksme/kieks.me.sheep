@@ -42,7 +42,7 @@ Commits follow Conventional Commits (Release Please).
 
 ## TypeScript SDK
 
-`packages/sdk` (`@kieksme/sheep-sdk`) is a typed client for the local API. It is not published yet.
+`packages/sdk` (`@kieksme/sheep-sdk`) is a typed client for the local API. See its [README](packages/sdk/README.md).
 
     pnpm build:sdk && pnpm test:sdk
 
