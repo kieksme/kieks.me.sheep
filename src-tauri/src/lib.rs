@@ -182,7 +182,13 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             &item("scale:1.5", "Large")?,
         ],
     )?;
-    let effects = Submenu::with_items(app, "Effects", true, &[&wool, &size])?;
+    let sound = Submenu::with_items(
+        app,
+        "Sound",
+        true,
+        &[&item("sound:on", "On")?, &item("sound:off", "Mute")?],
+    )?;
+    let effects = Submenu::with_items(app, "Effects", true, &[&wool, &size, &sound])?;
     let menu = Menu::with_items(
         app,
         &[
