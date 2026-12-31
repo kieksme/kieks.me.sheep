@@ -132,6 +132,21 @@ function drawPortal(ctx: Ctx, progress: number): void {
   ctx.restore();
 }
 
+const RAINBOW = ["#ff4d4d", "#ffa040", "#ffe04d", "#5fd35f", "#4da6ff", "#b565ff"];
+
+/** Rainbow trail out of the rear while the rocket climbs; it grows over the first 0.25 s. */
+function drawRocketTrail(ctx: Ctx, age: number): void {
+  const grow = Math.min(1, age / 0.25);
+  const length = 70 * grow;
+  ctx.save();
+  ctx.globalAlpha = 0.85 * grow;
+  RAINBOW.forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(-30 + i * 4, -10, 4, length); // stripes hang below the rear, the rocket flies up
+  });
+  ctx.restore();
+}
+
 /** Bull charge: stamping paws like the scrape, head lowered and thrust forward. */
 function chargePose(t: number): Pose {
   const p = poseFor("scrape", t);
@@ -173,6 +188,7 @@ export function drawSheep(
     for (const dx of [-18, 0, 18]) circle(ctx, dx * (1 + (1 - k)), -2, 3 + (1 - k) * 4, `rgba(200, 190, 170, ${(0.6 * k).toFixed(2)})`);
   }
   if (sheep.portal !== undefined) drawPortal(ctx, sheep.portal / PORTAL_TIME);
+  if (sheep.rocket !== undefined && sheep.vy < 0) drawRocketTrail(ctx, sheep.rocket);
   if (action === "bath") bathBack(ctx);
   if (look.animal === "duck") {
     drawDuck(ctx, sheep, t);

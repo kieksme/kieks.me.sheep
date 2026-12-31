@@ -19,6 +19,8 @@ export interface Sheep {
   corner?: number;
   /** Seconds into the portal beam before the sheep reappears on another screen. Undefined otherwise. */
   portal?: number;
+  /** Seconds since a rainbow rocket launch. Undefined otherwise. */
+  rocket?: number;
   /** Seconds left of a bull charge: the sheep runs faster while it lasts. */
   charge?: number;
   /** Seconds since the parachute opened. Undefined when there is no parachute. */
@@ -39,6 +41,8 @@ const CORNER_TIME = 0.35; // s to roll over the top edge
 const SHOCK_TIME = 0.6; // s frozen with wide eyes when the floor vanishes
 export const PORTAL_TIME = 0.8; // s in the portal beam before reappearing on another screen
 const PORTAL_CHANCE = 0.01; // per action pick, only with more than one screen
+const ROCKET_CHANCE = 0.01; // per action pick: rare launch straight up with a rainbow trail
+const ROCKET_UP = 900; // px/s launch speed, peaks about 450 px above the floor
 const SLIP_TIME = 1.4; // s clinging to a ledge and sliding before letting go
 const SLIP_START = 25; // px/s, the first slide is slow
 const SLIP_ACCEL = 260; // px/s² so the slide speeds up
@@ -237,8 +241,8 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
       vx = -vx;
     }
     return y === ground && vy > 0
-      ? { ...s, x, y, vx: 0, vy: 0, skip: undefined, action: "idle", timer: 0.5, chute: undefined }
-      : { ...s, x, y, vx, vy, action: "fall", chute: s.chute === undefined ? undefined : s.chute + dt };
+      ? { ...s, x, y, vx: 0, vy: 0, skip: undefined, action: "idle", timer: 0.5, chute: undefined, rocket: undefined }
+      : { ...s, x, y, vx, vy, action: "fall", chute: s.chute === undefined ? undefined : s.chute + dt, rocket: s.rocket === undefined ? undefined : s.rocket + dt };
   }
   if (s.portal !== undefined) {
     // In the beam: stand still until it is time to reappear on another screen
@@ -254,6 +258,10 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
     if (action !== "sleep" && world.screens.length > 1 && random() < PORTAL_CHANCE) {
       // Portal: beam the sheep in place, it reappears on the floor of another screen
       return { x, y: ground, dir, action: "idle", timer: PORTAL_TIME, vy: 0, portal: 0 };
+    }
+    if (action !== "sleep" && random() < ROCKET_CHANCE) {
+      // Rainbow rocket: launch straight up, the fall logic brings the sheep back down
+      return { x, y: ground - 2, dir, action: "fall", timer: 0, vy: -ROCKET_UP, vx: 0, rocket: 0 };
     }
   }
   if (action === "walk") {
