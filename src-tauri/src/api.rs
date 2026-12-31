@@ -10,7 +10,7 @@ use std::convert::Infallible;
 use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -26,6 +26,7 @@ use serde_json::{json, Map, Value};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::mcp;
+use crate::sessions::Sessions;
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::{broadcast, oneshot};
 
@@ -113,12 +114,14 @@ pub struct Server(Mutex<Option<Running>>);
 struct Running {
     stop: oneshot::Sender<()>,
     token_file: PathBuf,
+    alive: Arc<AtomicBool>,
 }
 
 struct Api {
     token: String,
     hosts: Vec<String>,
     bridge: Arc<Bridge>,
+    sessions: Arc<Sessions>,
 }
 
 pub fn is_running(app: &AppHandle) -> bool {
@@ -143,10 +146,15 @@ pub fn start(app: &AppHandle) -> Result<(), String> {
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
     let token = new_token().map_err(|e| e.to_string())?;
     let token_file = write_token_file(app, port, &token)?;
+    let bridge = app.state::<Arc<Bridge>>().inner().clone();
+    let sessions = Arc::new(Sessions::default());
+    let alive = Arc::new(AtomicBool::new(true));
+    spawn_sweep(bridge.clone(), sessions.clone(), alive.clone());
     let api = Arc::new(Api {
         token,
         hosts: vec![format!("127.0.0.1:{port}"), format!("localhost:{port}")],
-        bridge: app.state::<Arc<Bridge>>().inner().clone(),
+        bridge,
+        sessions,
     });
     let (stop, stopped) = oneshot::channel();
     tauri::async_runtime::spawn(async move {
@@ -161,7 +169,11 @@ pub fn start(app: &AppHandle) -> Result<(), String> {
             eprintln!("[schaf] API stopped with an error: {error}");
         }
     });
-    *running = Some(Running { stop, token_file });
+    *running = Some(Running {
+        stop,
+        token_file,
+        alive,
+    });
     println!("[schaf] API on http://127.0.0.1:{port}/v1");
     Ok(())
 }
@@ -173,12 +185,32 @@ pub fn stop(app: &AppHandle) {
         return;
     };
     if let Some(running) = running.take() {
+        running.alive.store(false, Ordering::Relaxed);
         let _ = running.stop.send(());
         if let Err(error) = std::fs::remove_file(&running.token_file) {
             eprintln!("[schaf] could not remove the token file: {error}");
         }
         println!("[schaf] API stopped");
     }
+}
+
+/// Every minute, removes the sheep of agents that have been silent for too long.
+fn spawn_sweep(bridge: Arc<Bridge>, sessions: Arc<Sessions>, alive: Arc<AtomicBool>) {
+    tauri::async_runtime::spawn(async move {
+        let mut tick = tokio::time::interval(Duration::from_secs(60));
+        loop {
+            tick.tick().await;
+            if !alive.load(Ordering::Relaxed) {
+                break;
+            }
+            for sheep in sessions.expired(std::time::Instant::now()) {
+                let request = json!({ "op": "remove", "id": sheep });
+                if let Err(error) = bridge.call(request).await {
+                    eprintln!("[schaf] could not remove idle sheep {sheep}: {error:?}");
+                }
+            }
+        }
+    });
 }
 
 fn new_token() -> Result<String, getrandom::Error> {
@@ -238,7 +270,10 @@ fn router(api: Arc<Api>) -> Router {
         .route("/v1/sheep/{id}/say", put(say))
         .route("/v1/sheep/{id}/look", put(look))
         .route("/v1/events", get(events))
-        .nest_service("/mcp", mcp::service(api.bridge.clone(), api.hosts.clone()))
+        .nest_service(
+            "/mcp",
+            mcp::service(api.bridge.clone(), api.hosts.clone(), api.sessions.clone()),
+        )
         .layer(middleware::from_fn_with_state(api.clone(), guard))
         .layer(DefaultBodyLimit::max(BODY_LIMIT))
         .with_state(api)
@@ -427,6 +462,7 @@ mod tests {
             token: TOKEN.to_string(),
             hosts: vec!["127.0.0.1:4000".into(), "localhost:4000".into()],
             bridge,
+            sessions: Arc::new(Sessions::default()),
         }))
     }
 
@@ -703,6 +739,14 @@ mod tests {
         let (status, text) = mcp(json!({"status": "roster", "sheep": [{"id": "s1"}]}), body);
         assert_eq!(status, StatusCode::OK);
         assert!(text.contains("s1"), "{text}");
+    }
+
+    #[test]
+    fn mcp_join_gives_the_agent_its_own_sheep() {
+        let body = r#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"sheep_join","arguments":{"agent":"Claude"}}}"#;
+        let (status, text) = mcp(json!({"status": "done", "id": "s2"}), body);
+        assert_eq!(status, StatusCode::OK);
+        assert!(text.contains("s2") && text.contains("joined"), "{text}");
     }
 
     #[test]
