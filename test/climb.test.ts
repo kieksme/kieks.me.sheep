@@ -66,3 +66,18 @@ describe("Dock", () => {
     expect(s).toMatchObject({ y: 516, action: "idle" });
   });
 });
+
+describe("rolling over the top edge", () => {
+  it("stays on the edge for a moment, then walks on", () => {
+    const screen = { x: 0, y: 0, width: 800, height: 600 };
+    const wall = { x: 300, dir: 1 as const, top: 200, bottom: 500 };
+    const world = { screens: [screen], platforms: [], walls: [wall] };
+    let sheep = { x: 236, y: 201, dir: 1 as const, action: "climb" as const, timer: 0, vy: 0, wall };
+    sheep = step(sheep, world, 0.1, () => 0.5);
+    expect(sheep.action).toBe("climb");
+    expect(sheep.corner).toBe(0);
+    for (let i = 0; i < 10; i++) sheep = step(sheep, world, 0.1, () => 0.5);
+    expect(sheep.corner).toBeUndefined();
+    expect(sheep.action).not.toBe("climb");
+  });
+});
