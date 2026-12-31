@@ -54,3 +54,11 @@ describe("transitions", () => {
     expect(transitionK(changed, 1000 + TRANSITION * 2000)).toBe(1);
   });
 });
+
+describe("climbing", () => {
+  it("leans and screws up its eyes while climbing", () => {
+    const climbing = poseFor("climb", 0);
+    expect(climbing.drop).toBeGreaterThan(poseFor("walk", 0).drop);
+    expect(climbing.headY).toBeGreaterThan(poseFor("walk", 0).headY);
+  });
+});

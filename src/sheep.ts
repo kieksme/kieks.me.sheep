@@ -15,6 +15,8 @@ export interface Sheep {
   /** After a push: edges down to this height are ignored while falling. */
   skip?: number;
   wall?: Wall; // only while climbing
+  /** 0..1 while rolling over the top edge of a window after a climb. Undefined otherwise. */
+  corner?: number;
 }
 export interface World { screens: Rect[]; platforms: Platform[]; walls?: Wall[]; dock?: Rect | null }
 export interface Dropping { x: number; y: number; vy: number; age: number }
@@ -26,6 +28,7 @@ const CLIMB_SPEED = 30;
 const JUMP_SPEED = 220; // jump up to the bottom edge of a window
 const JUMP_REACH = 200;
 const CLIMB_CHANCE = 0.5;
+const CORNER_TIME = 0.35; // s to roll over the top edge
 export const DOCK_HOP = -320; // px/s
 
 const spans = (s: Rect, x: number): boolean => x >= s.x && x <= s.x + s.width;
@@ -116,14 +119,19 @@ function climb(s: Sheep, wall: Wall, world: World, dt: number): Sheep {
     // At the screen edge it climbs to the very top, then lets go
     if (y - SIZE <= current.top) return letFall({ ...s, y: current.top + SIZE });
   } else if (y <= current.top) {
+    // Reached the top edge: roll over it before walking on
     const x = current.dir > 0 ? current.x : current.x - SIZE;
-    return { ...s, x, y: current.top, wall: undefined, action: "walk", timer: 2 };
+    return { ...s, x, y: current.top, wall: undefined, action: "climb", corner: 0, timer: 0 };
   }
   return { ...s, y, wall: current };
 }
 
 export function step(s: Sheep, world: World, dt: number, random: () => number = Math.random): Sheep {
   if (s.action === "climb" && s.wall) return climb(s, s.wall, world, dt);
+  if (s.action === "climb" && s.corner !== undefined) {
+    const corner = s.corner + dt / CORNER_TIME;
+    return corner < 1 ? { ...s, corner } : { ...s, corner: undefined, action: "walk", timer: 2 };
+  }
   const ground = groundBelow(s.x, s.y, world, s.skip);
   // The floor rose beneath the feet (Dock): get pushed up
   if (s.y > ground + 1) return { ...s, y: ground - 2, vy: DOCK_HOP, action: "fall", timer: 0 };

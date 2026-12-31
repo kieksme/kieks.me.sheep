@@ -29,8 +29,9 @@ export function poseFor(action: Action, t: number): Pose {
       return { drop: 6 + strain, lift: 0, headX: 24, headY: -32 + strain };
     }
     case "climb": {
+      // Leaning into the wall; each pull sags the body further and strains the head
       const strain = Math.abs(Math.sin(t / 260));
-      return { drop: strain * 2.5, lift: 0, headX: 24, headY: -38 + strain * 2.5 };
+      return { drop: 3 + strain * 2.5, lift: 0, headX: 24, headY: -34 + strain * 2.5 };
     }
     case "bath":
       return { drop: 0, lift: Math.sin(t / 300) * 0.8, headX: 24, headY: -38 };

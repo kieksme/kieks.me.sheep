@@ -88,7 +88,7 @@ function body(ctx: Ctx, drop: number, lift: number, wool: string): void {
   }
 }
 
-function head(ctx: Ctx, x: number, y: number, eyes: "open" | "closed" | "happy" | "wide"): void {
+function head(ctx: Ctx, x: number, y: number, eyes: "open" | "closed" | "happy" | "wide" | "squint"): void {
   circle(ctx, x, y, 11, DARK);
   circle(ctx, x - 7, y - 9, 4, DARK); // ear
   ctx.strokeStyle = "#fff";
@@ -100,6 +100,15 @@ function head(ctx: Ctx, x: number, y: number, eyes: "open" | "closed" | "happy" 
     ctx.stroke();
   } else if (eyes === "happy") {
     ctx.arc(x + 3, y - 2, 3, Math.PI, Math.PI * 2);
+    ctx.stroke();
+  } else if (eyes === "squint") {
+    // Screwed-up eyes: two short strokes pressed together
+    ctx.moveTo(x + 1, y - 5);
+    ctx.lineTo(x + 4, y - 3);
+    ctx.lineTo(x + 1, y - 1);
+    ctx.moveTo(x + 6, y - 5);
+    ctx.lineTo(x + 3, y - 3);
+    ctx.lineTo(x + 6, y - 1);
     ctx.stroke();
   } else {
     const r = eyes === "wide" ? 3.5 : 2.5;
@@ -123,10 +132,13 @@ export function drawSheep(
   const p = blend && blend.k < 1 ? blendPose(poseFor(blend.from, t), target, ease(blend.k)) : target;
   ctx.save();
   if (action === "climb") {
-    // Rotated by 90°: legs on the wall, head up
-    ctx.translate(dir > 0 ? x + SIZE : x, y - SIZE / 2);
+    // Rotated by 90°: legs on the wall, head up. Rolling over the top edge turns it flat.
+    const c = sheep.corner === undefined ? 0 : ease(sheep.corner);
+    const pivotX = dir > 0 ? x + SIZE : x;
+    const pivotY = y - SIZE / 2;
+    ctx.translate(pivotX + (x + SIZE / 2 - pivotX) * c, pivotY + (y - pivotY) * c);
     ctx.scale(dir * look.scale, look.scale);
-    ctx.rotate(-Math.PI / 2);
+    ctx.rotate((-Math.PI / 2) * (1 - c));
   } else {
     ctx.translate(x + SIZE / 2, y);
     ctx.scale(dir * look.scale, look.scale);
@@ -184,10 +196,13 @@ export function drawSheep(
     body(ctx, p.drop, p.lift, wool);
     head(ctx, p.headX, p.headY, "wide");
   } else if (action === "climb") {
-    // Each pull sags the body and strains the head, with a short grunt-shake at the top
-    const strain = Math.abs(Math.sin(t / 260));
+    // Eyes screwed shut with effort, a puff of breath after each pull
     body(ctx, p.drop, p.lift, wool);
-    head(ctx, p.headX, p.headY, strain > 0.7 ? "wide" : "closed");
+    head(ctx, p.headX, p.headY, "squint");
+    const phase = (t / 700) % 1;
+    ctx.globalAlpha = 1 - phase;
+    circle(ctx, p.headX + 12 + phase * 6, p.headY - 6 - phase * 10, 2 + phase * 2, "#ffffff");
+    ctx.globalAlpha = 1;
   } else if (action === "bath") {
     // Sitting in the tub: body bobs, head up and happy, foam on the wool
     body(ctx, p.drop, p.lift, wool);
