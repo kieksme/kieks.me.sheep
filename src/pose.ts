@@ -38,6 +38,8 @@ export function poseFor(action: Action, t: number): Pose {
     case "drag":
     case "fall":
       return { drop: 0, lift: 0, headX: 24, headY: -40 };
+    case "shock":
+      return { drop: 0, lift: 0, headX: 24, headY: -38 };
     default:
       return { drop: 0, lift: 0, headX: 24, headY: -38 };
   }

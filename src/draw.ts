@@ -203,6 +203,14 @@ export function drawSheep(
     ctx.globalAlpha = 1 - phase;
     circle(ctx, p.headX + 12 + phase * 6, p.headY - 6 - phase * 10, 2 + phase * 2, "#ffffff");
     ctx.globalAlpha = 1;
+  } else if (action === "shock") {
+    // Frozen mid-step: eyes wide, a flash of "!" above the head
+    body(ctx, p.drop, p.lift, wool);
+    head(ctx, p.headX, p.headY, "wide");
+    ctx.scale(dir, 1); // keep the mark readable
+    ctx.fillStyle = "#d9342b";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText("!", dir * 30, -58);
   } else if (action === "bath") {
     // Sitting in the tub: body bobs, head up and happy, foam on the wool
     body(ctx, p.drop, p.lift, wool);
