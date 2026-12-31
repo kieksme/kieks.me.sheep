@@ -4,6 +4,7 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { command, createBrain, frame, interactiveOverlay, type Frame, type Screen } from "./brain.js";
 import { drawBall, drawDropping, drawFinger, drawFlower, drawSheep } from "./draw.js";
 import type { Ball } from "./ball.js";
+import { nextTransition, transitionK, type Transition } from "./pose.js";
 import { maybeBleat, setMuted } from "./sound.js";
 import type { Flower } from "./flowers.js";
 import type { Finger, Look } from "./game.js";
@@ -27,6 +28,7 @@ function resize(): void {
 }
 
 const previousLanding: number[] = [];
+const transitions: (Transition | undefined)[] = [];
 
 function draw({ flock, screens, flowers, ball }: State): void {
   const screen = screens[index];
@@ -42,11 +44,16 @@ function draw({ flock, screens, flowers, ball }: State): void {
   ctx.setTransform(scale, 0, 0, scale, -screen.x * scale, -screen.y * scale);
   for (const flower of flowers) drawFlower(ctx, flower);
   if (ball) drawBall(ctx, ball);
-  for (const { sheep, droppings, finger, look, landing } of flock) {
+  const now = performance.now();
+  flock.forEach(({ sheep, droppings, finger, look, landing }, i) => {
+    // Blend the pose from the previous action for a moment after a change
+    const tr = nextTransition(transitions[i], sheep.action, now);
+    transitions[i] = tr;
+    const k = transitionK(tr, now);
     for (const d of droppings) drawDropping(ctx, d);
-    drawSheep(ctx, sheep, performance.now(), look, landing);
+    drawSheep(ctx, sheep, now, look, landing, k < 1 ? { from: tr.from, k } : undefined);
     if (finger) drawFinger(ctx, finger);
-  }
+  });
 }
 
 /** Only the first overlay simulates and broadcasts the state to all of them. */
