@@ -39,7 +39,8 @@ describe("sheep", () => {
     expect(d).toMatchObject({ y: 600, vy: 0 });
   });
   it("can do all the important things", () => {
-    expect([0, 0.6, 0.75, 0.85, 0.9, 0.99].map(pickAction)).toEqual(["walk", "eat", "idle", "sleep", "fart", "poop"]);
+    expect([0, 0.7, 0.8, 0.87, 0.92, 0.99].map(pickAction)).toEqual(["walk", "eat", "idle", "sleep", "fart", "poop"]);
+    expect(pickAction(0.65)).toBe("walk");
   });
 });
 

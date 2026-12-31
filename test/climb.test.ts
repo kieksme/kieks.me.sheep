@@ -59,7 +59,7 @@ describe("Dock", () => {
     let s: Sheep = { ...walking, action: "idle" };
     let highest = s.y;
     for (let i = 0; i < 90; i++) {
-      s = step(s, up, 0.02, () => 0.75);
+      s = step(s, up, 0.02, () => 0.8);
       highest = Math.min(highest, s.y);
     }
     expect(highest).toBeLessThan(480);
