@@ -4,7 +4,7 @@
   "description": "Typed client for the local sheep.exe API: list, add, steer and watch the sheep.",
   "type": "module",
   "sideEffects": false,
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kieksme/kieks.me.sheep.git",
@@ -36,7 +36,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=22"

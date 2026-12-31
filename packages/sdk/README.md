@@ -39,4 +39,4 @@ The SDK talks to the same local HTTP API as the MCP endpoint. It only reaches th
 
 ## License
 
-MIT
+GPL-3.0-only. See [LICENSE](./LICENSE).
