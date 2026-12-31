@@ -16,7 +16,7 @@ export const BULL_CHARGE = 0.8; // s the charge lasts
 const BULL_TOSS_VY = -260; // px/s, the tossed sheep flies up...
 const BULL_TOSS_VX = 240; // px/s, ...and away from the charger
 
-const standing = (s: Sheep): boolean => !["fall", "drag", "climb", "ride", "shock"].includes(s.action);
+const standing = (s: Sheep): boolean => !["fall", "drag", "climb", "ride", "shock", "scrape", "slip"].includes(s.action);
 
 /** Walkers that head into a standing sheep either greet it or leap over it. Never overlaps. */
 export function greet(flock: Game[], random: () => number = Math.random): Game[] {

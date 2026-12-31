@@ -40,6 +40,11 @@ export function poseFor(action: Action, t: number): Pose {
       return { drop: 0, lift: 0, headX: 24, headY: -40 };
     case "shock":
       return { drop: 0, lift: 0, headX: 24, headY: -38 };
+    case "scrape":
+      // Leaning forward into the ground before the jump
+      return { drop: 3, lift: 0, headX: 24, headY: -34 };
+    case "slip":
+      return { drop: 0, lift: 0, headX: 24, headY: -40 };
     default:
       return { drop: 0, lift: 0, headX: 24, headY: -38 };
   }
