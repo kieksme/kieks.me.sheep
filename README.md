@@ -41,7 +41,7 @@ The UI has a strict CSP and may only use events.
 
 ### Developer access (local API)
 
-Off by default. Turn it on in the tray with **Developer access**. Then sheep.exe listens on
+Off by default. Turn it on in the tray with **Developer access**, or start sheep.exe with `--developer-access`. Then sheep.exe listens on
 `127.0.0.1` only, on a free port, and writes its URL and a bearer token to `api.json` in the app
 config folder (owner-only on Unix). Turning it off stops the listener and deletes that file.
 
@@ -49,6 +49,13 @@ config folder (owner-only on Unix). Turning it off stops the listener and delete
 - Requests with an `Origin` header are refused, so web pages cannot call the API from a browser.
 - Bodies are capped at 4 KiB. Commands time out after 2 seconds.
 - Treat the token like a password. Anyone who reads `api.json` can control the sheep while it runs.
+
+The same server also has an MCP endpoint at `http://127.0.0.1:<port>/mcp` (Streamable HTTP, stateless).
+It has the same protections. Connect an agent with:
+
+    claude mcp add --transport http sheep http://127.0.0.1:<port>/mcp --header "Authorization: Bearer <token>"
+
+Tools: `sheep_list`, `sheep_add`, `sheep_remove`, `sheep_act`, `sheep_say`, `sheep_status`.
 
 The API spec is in [`docs/api/openapi.yaml`](docs/api/openapi.yaml). It does not yet include rate
 limits, and it does not read anything from your desktop beyond what the sheep already uses.

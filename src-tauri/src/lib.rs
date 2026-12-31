@@ -1,4 +1,5 @@
 mod api;
+mod mcp;
 mod platform;
 mod screens;
 
@@ -311,6 +312,10 @@ pub fn run() {
             app.manage(api::Server::default());
             create_overlay(&handle, 0)?;
             tray(&handle)?;
+            // Developer access can also be switched on at start, for scripts and headless runs
+            if std::env::args().any(|arg| arg == "--developer-access") {
+                toggle_api(&handle);
+            }
             let desktop = Desktop::new()?;
             thread::spawn(move || watch(handle, desktop));
             Ok(())

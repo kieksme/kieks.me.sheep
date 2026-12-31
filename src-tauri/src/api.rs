@@ -24,6 +24,8 @@ use axum::{Json, Router};
 use futures_util::{stream, Stream};
 use serde_json::{json, Map, Value};
 use tauri::{AppHandle, Emitter, Manager};
+
+use crate::mcp;
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::{broadcast, oneshot};
 
@@ -236,6 +238,7 @@ fn router(api: Arc<Api>) -> Router {
         .route("/v1/sheep/{id}/say", put(say))
         .route("/v1/sheep/{id}/look", put(look))
         .route("/v1/events", get(events))
+        .nest_service("/mcp", mcp::service(api.bridge.clone(), api.hosts.clone()))
         .layer(middleware::from_fn_with_state(api.clone(), guard))
         .layer(DefaultBodyLimit::max(BODY_LIMIT))
         .with_state(api)
@@ -645,5 +648,77 @@ mod tests {
             block(updates.recv()).expect("event"),
             r#"{"type":"ball.kicked"}"#
         );
+    }
+
+    fn mcp_post(body: &str) -> HttpRequest<Body> {
+        HttpRequest::builder()
+            .method("POST")
+            .uri("/mcp")
+            .header(header::HOST, "127.0.0.1:4000")
+            .header(header::AUTHORIZATION, format!("Bearer {TOKEN}"))
+            .header(header::CONTENT_TYPE, "application/json")
+            .header(header::ACCEPT, "application/json, text/event-stream")
+            .header("mcp-protocol-version", "2025-11-25")
+            .body(Body::from(body.to_string()))
+            .expect("request")
+    }
+
+    /// Sends one MCP request and reads the whole answer on the same runtime, since the
+    /// stream is produced by a task of that runtime.
+    fn mcp(reply: Value, body: &str) -> (StatusCode, String) {
+        let request = mcp_post(body);
+        block(async move {
+            let response = api(answering(reply))
+                .oneshot(request)
+                .await
+                .expect("response");
+            let status = response.status();
+            let bytes = to_bytes(response.into_body(), 64 * 1024)
+                .await
+                .expect("body");
+            (status, String::from_utf8(bytes.to_vec()).expect("utf8"))
+        })
+    }
+
+    #[test]
+    fn mcp_offers_the_six_sheep_tools() {
+        let body = r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#;
+        let (status, text) = mcp(json!({"status": "roster", "sheep": []}), body);
+        assert_eq!(status, StatusCode::OK);
+        for name in [
+            "sheep_list",
+            "sheep_add",
+            "sheep_remove",
+            "sheep_act",
+            "sheep_say",
+            "sheep_status",
+        ] {
+            assert!(text.contains(name), "missing tool {name} in {text}");
+        }
+    }
+
+    #[test]
+    fn mcp_list_call_goes_through_the_bridge() {
+        let body = r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"sheep_list","arguments":{}}}"#;
+        let (status, text) = mcp(json!({"status": "roster", "sheep": [{"id": "s1"}]}), body);
+        assert_eq!(status, StatusCode::OK);
+        assert!(text.contains("s1"), "{text}");
+    }
+
+    #[test]
+    fn mcp_refuses_without_the_token() {
+        let request = HttpRequest::builder()
+            .method("POST")
+            .uri("/mcp")
+            .header(header::HOST, "127.0.0.1:4000")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(
+                r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#,
+            ))
+            .expect("request");
+        let response =
+            block(api(answering(json!({"status": "roster", "sheep": []}))).oneshot(request))
+                .expect("response");
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
     }
 }
