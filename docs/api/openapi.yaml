@@ -1,0 +1,214 @@
+openapi: 3.1.0
+info:
+  title: sheep.exe local API
+  version: 0.1.0
+  description: |
+    Lets agents see and steer the sheep on this computer. Served on 127.0.0.1 only, off by default.
+    Every request needs a bearer token from `api.json` and a Host header naming the local port.
+    Requests with an Origin header are refused.
+servers:
+  - url: http://127.0.0.1:{port}/v1
+    variables:
+      port:
+        default: "4000"
+        description: Free port chosen at start, see `url` in api.json.
+security:
+  - bearerToken: []
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+  schemas:
+    Id:
+      type: string
+      description: Stable sheep ID, such as `s1`. `all` is accepted by no route here.
+    Name:
+      type: string
+      maxLength: 24
+      pattern: "^[\\p{L}\\p{N}][\\p{L}\\p{N} -]*$"
+    Status:
+      type: string
+      enum: [working, waiting, done, failed]
+    Action:
+      type: string
+      enum: [eat, sleep, bath, fart, poop, poke]
+    Sheep:
+      type: object
+      required: [id, name, status, say]
+      properties:
+        id: { $ref: "#/components/schemas/Id" }
+        name: { $ref: "#/components/schemas/Name" }
+        status: { oneOf: [{ $ref: "#/components/schemas/Status" }, { type: "null" }] }
+        say:
+          oneOf:
+            - type: object
+              required: [text, left]
+              properties:
+                text: { type: string, maxLength: 120 }
+                left: { type: number, description: Seconds until the message disappears }
+            - type: "null"
+    Outcome:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [done, skipped] }
+        id: { $ref: "#/components/schemas/Id" }
+        reason:
+          type: string
+          enum: [not-found, busy, invalid, flock-full, last-sheep]
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+  responses:
+    Unauthorized:
+      description: Missing or wrong bearer token.
+      headers:
+        WWW-Authenticate: { schema: { type: string } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: Host header does not name this port, or an Origin header is present.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Timeout:
+      description: The simulation did not answer in 2 seconds.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+paths:
+  /sheep:
+    get:
+      summary: List the flock
+      responses:
+        "200":
+          description: The roster.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [roster] }
+                  sheep: { type: array, items: { $ref: "#/components/schemas/Sheep" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "504": { $ref: "#/components/responses/Timeout" }
+    post:
+      summary: Add a named sheep
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { $ref: "#/components/schemas/Name" }
+      responses:
+        "201":
+          description: Added. `id` is the new sheep.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Outcome" } } }
+        "409": { description: "The flock is full (10 sheep)."}
+        "422": { description: "The name is not allowed."}
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /sheep/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/Id" } }
+    delete:
+      summary: Remove a sheep. The last sheep cannot be removed.
+      responses:
+        "200": { description: "Removed.", content: { application/json: { schema: { $ref: "#/components/schemas/Outcome" } } } }
+        "404": { description: "No sheep has this ID."}
+        "409": { description: "It is the last sheep."}
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /sheep/{id}/action:
+    parameters:
+      - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/Id" } }
+    post:
+      summary: Run a menu action on one sheep
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { $ref: "#/components/schemas/Action" }
+      responses:
+        "200": { description: "Done or skipped", content: { application/json: { schema: { $ref: "#/components/schemas/Outcome" } } } }
+        "404": { description: "No sheep has this ID."}
+        "409": { description: "The sheep is busy with something else."}
+        "422": { description: "Unknown action."}
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /sheep/{id}/status:
+    parameters:
+      - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/Id" } }
+    put:
+      summary: Set the status shown for a sheep
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: "#/components/schemas/Status" }
+      responses:
+        "200": { description: "Set.", content: { application/json: { schema: { $ref: "#/components/schemas/Outcome" } } } }
+        "404": { description: "No sheep has this ID."}
+        "422": { description: "Unknown status."}
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /sheep/{id}/say:
+    parameters:
+      - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/Id" } }
+    put:
+      summary: Show a short message above a sheep for 6 seconds
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, maxLength: 120 }
+      responses:
+        "200": { description: "Shown.", content: { application/json: { schema: { $ref: "#/components/schemas/Outcome" } } } }
+        "404": { description: "No sheep has this ID."}
+        "422": { description: "Empty or too long."}
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /sheep/{id}/look:
+    parameters:
+      - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/Id" } }
+    put:
+      summary: Change the wool, size, or animal of a sheep
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, description: "A look from the tray menu, such as Pink, Large or Duck." }
+      responses:
+        "200": { description: "Changed.", content: { application/json: { schema: { $ref: "#/components/schemas/Outcome" } } } }
+        "404": { description: "No sheep has this ID."}
+        "422": { description: "Unknown look."}
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /events:
+    get:
+      summary: Server-sent events of what happens in the simulation
+      description: |
+        One event per change, as JSON in the `data` field. Types: `sheep.added`, `sheep.removed`,
+        `sheep.grabbed`, `sheep.thrown`, `sheep.landed`, `sheep.poked`, `sheep.greeted`,
+        `sheep.action_changed` (with `from` and `to`), `flower.eaten` (with `x` and `y`), `ball.kicked`.
+        A keep-alive comment is sent every 15 seconds. Slow readers skip the events they missed.
+      responses:
+        "200":
+          description: An event stream.
+          content:
+            text/event-stream:
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }

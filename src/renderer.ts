@@ -1,7 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { command, createBrain, frame, interactiveOverlay, type Frame, type Screen } from "./brain.js";
+import { command, createBrain, frame, interactiveOverlay, type Brain, type Frame, type Screen } from "./brain.js";
+import { applyRequest, parseRequest } from "./bridge.js";
+import { diffEvents } from "./events.js";
 import { drawBall, drawDropping, drawFinger, drawFlower, drawSheep } from "./draw.js";
 import type { Ball } from "./ball.js";
 import { nextTransition, transitionK, type Transition } from "./pose.js";
@@ -62,13 +64,26 @@ async function runBrain(): Promise<void> {
   let interactive: number | null = null;
   let last = performance.now();
 
+  // Every change goes through here, so the API hears about each event exactly once
+  const advance = (next: Brain): void => {
+    const events = diffEvents(brain, next);
+    brain = next;
+    if (events.length) invoke("agent_events", { events }).catch(fail);
+  };
+
   await listen<string>("command", ({ payload }) => {
     if (payload === "sound:on" || payload === "sound:off") setMuted(payload === "sound:off");
-    else brain = command(brain, payload);
+    else advance(command(brain, payload));
+  });
+  await listen<{ id: number; request: unknown }>("agent", ({ payload }) => {
+    const parsed = parseRequest(payload.request);
+    const outcome = parsed ? applyRequest(brain, parsed) :{ brain, reply: { status: "skipped" as const, reason: "invalid" as const } };
+    advance(outcome.brain);
+    invoke("agent_reply", { id: payload.id, reply: outcome.reply }).catch(fail);
   });
   await listen<Frame>("frame", ({ payload }) => {
     const now = performance.now();
-    brain = frame(brain, payload, Math.min((now - last) / 1000, 0.05));
+    advance(frame(brain, payload, Math.min((now - last) / 1000, 0.05)));
     last = now;
     if (!brain.flock.length) return;
     const wanted = interactiveOverlay(brain);
