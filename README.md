@@ -55,7 +55,9 @@ It has the same protections. Connect an agent with:
 
     claude mcp add --transport http sheep http://127.0.0.1:<port>/mcp --header "Authorization: Bearer <token>"
 
-Tools: `sheep_list`, `sheep_add`, `sheep_remove`, `sheep_act`, `sheep_say`, `sheep_status`.
+Tools: `sheep_join`, `sheep_leave`, `sheep_list`, `sheep_add`, `sheep_remove`, `sheep_act`, `sheep_say`, `sheep_status`.
+
+An agent calls `sheep_join` with its own label and gets one sheep for it. A sheep leaves after 30 minutes without a join, or at once on `sheep_leave`.
 
 The API spec is in [`docs/api/openapi.yaml`](docs/api/openapi.yaml). It does not yet include rate
 limits, and it does not read anything from your desktop beyond what the sheep already uses.

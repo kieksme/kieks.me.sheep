@@ -2,6 +2,7 @@ mod api;
 mod mcp;
 mod platform;
 mod screens;
+mod sessions;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
