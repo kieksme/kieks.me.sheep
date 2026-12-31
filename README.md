@@ -34,6 +34,14 @@ Requirements: Node 22, pnpm, [Rust and the Tauri system packages](https://v2.tau
 Commit messages, branch names and documentation are written in English.
 Commits follow Conventional Commits (Release Please).
 
+## TypeScript SDK
+
+`packages/sdk` (`@kieksme/sheep-sdk`) is a typed client for the local API. It is not published yet.
+
+    pnpm build:sdk && pnpm test:sdk
+
+Use `readConnection()` from `@kieksme/sheep-sdk/node` to read `url` and `token` from `api.json`, or pass them yourself.
+
 ## Privacy and security
 
 Only the position, size and visibility of other windows are read, never titles or contents.
