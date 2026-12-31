@@ -3,6 +3,7 @@ import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { command, createBrain, frame, interactiveOverlay, type Frame, type Screen } from "./brain.js";
 import { drawDropping, drawFinger, drawFlower, drawSheep } from "./draw.js";
+import { maybeBleat, setMuted } from "./sound.js";
 import type { Flower } from "./flowers.js";
 import type { Finger, Look } from "./game.js";
 import type { Dropping, Sheep } from "./sheep.js";
@@ -24,9 +25,16 @@ function resize(): void {
   canvas.style.height = `${innerHeight}px`;
 }
 
+const previousLanding: number[] = [];
+
 function draw({ flock, screens, flowers }: State): void {
   const screen = screens[index];
   if (!screen) return;
+  // A sheep that just touched down bleats: after a poke, a throw or a leap
+  flock.forEach((member, i) => {
+    if (member.landing > 0 && (previousLanding[i] ?? 0) === 0) maybeBleat(performance.now());
+    previousLanding[i] = member.landing;
+  });
   const scale = screen.css * devicePixelRatio;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -45,7 +53,10 @@ async function runBrain(): Promise<void> {
   let interactive: number | null = null;
   let last = performance.now();
 
-  await listen<string>("command", ({ payload }) => (brain = command(brain, payload)));
+  await listen<string>("command", ({ payload }) => {
+    if (payload === "sound:on" || payload === "sound:off") setMuted(payload === "sound:off");
+    else brain = command(brain, payload);
+  });
   await listen<Frame>("frame", ({ payload }) => {
     const now = performance.now();
     brain = frame(brain, payload, Math.min((now - last) / 1000, 0.05));
