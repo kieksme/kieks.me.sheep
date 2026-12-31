@@ -22,9 +22,11 @@ describe("sheep", () => {
   it("turns around at the screen edge", () => {
     expect(step({ ...sheep, x: 735, y: 600 }, world, 1, () => 0.75)).toMatchObject({ x: 735, dir: -1 });
   });
-  it("freezes in shock when the window disappears, then falls and lands", () => {
+  it("freezes in shock when the window disappears, then slips and lands", () => {
     expect(step(sheep, empty, 0.1).action).toBe("shock");
-    expect(settle(sheep, empty)).toMatchObject({ y: 600, vy: 0, action: "idle" });
+    let landed = sheep;
+    for (let i = 0; i < 400 && landed.action !== "idle"; i++) landed = step(landed, empty, 0.02, () => 0.75);
+    expect(landed).toMatchObject({ y: 600, vy: 0, action: "idle" });
   });
   it("falls onto the next edge below", () => {
     const stacked: World = { ...world, platforms: [{ x: 100, y: 450, width: 300 }, { x: 100, y: 500, width: 300 }] };

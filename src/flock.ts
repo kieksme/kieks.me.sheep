@@ -12,7 +12,7 @@ export const RIDE_TIME = 7; // s spent on the back before hopping off
 const HOP_VY = -220; // px/s, upwards
 const HOP_VX = 170; // px/s, long enough to land past the other sheep
 
-const standing = (s: Sheep): boolean => !["fall", "drag", "climb", "ride", "shock"].includes(s.action);
+const standing = (s: Sheep): boolean => !["fall", "drag", "climb", "ride", "shock", "scrape", "slip"].includes(s.action);
 
 /** Walkers that head into a standing sheep either greet it or leap over it. Never overlaps. */
 export function greet(flock: Game[], random: () => number = Math.random): Game[] {
