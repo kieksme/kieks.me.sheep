@@ -57,7 +57,7 @@ It has the same protections. Connect an agent with:
 
 Tools: `sheep_join`, `sheep_leave`, `sheep_list`, `sheep_add`, `sheep_remove`, `sheep_act`, `sheep_say`, `sheep_status`.
 
-An agent calls `sheep_join` with its own label and gets one sheep for it. A sheep leaves after 30 minutes without a join, or at once on `sheep_leave`.
+An agent calls `sheep_join` with its own label and gets one sheep for it. A sheep leaves after 30 minutes without activity from its agent (a join, or `sheep_act`, `sheep_say` or `sheep_status` on that sheep), or at once on `sheep_leave`.
 
 The API spec is in [`docs/api/openapi.yaml`](docs/api/openapi.yaml). It does not yet include rate
 limits, and it does not read anything from your desktop beyond what the sheep already uses.

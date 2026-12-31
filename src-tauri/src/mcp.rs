@@ -112,7 +112,7 @@ impl Sheep {
 #[tool_router]
 impl Sheep {
     #[tool(
-        description = "Join as an agent and get your own sheep. The first call adds it. Call again to keep it: a sheep leaves after 30 minutes without a join."
+        description = "Join as an agent and get your own sheep. The first call adds it. A sheep leaves after 30 minutes without activity from its agent: a join, or act, say or status on that sheep."
     )]
     async fn sheep_join(&self, Parameters(args): Parameters<JoinArgs>) -> Result<String, String> {
         if let Some(id) = self.sessions.touch(&args.agent) {
@@ -157,12 +157,14 @@ impl Sheep {
 
     #[tool(description = "Make one sheep eat, sleep, bath, fart, poop or poke.")]
     async fn sheep_act(&self, Parameters(args): Parameters<ActionArgs>) -> Result<String, String> {
+        self.sessions.touch_sheep(&args.id);
         self.run(json!({ "op": "action", "id": args.id, "action": args.action }))
             .await
     }
 
     #[tool(description = "Show a short message above one sheep for six seconds.")]
     async fn sheep_say(&self, Parameters(args): Parameters<TextArgs>) -> Result<String, String> {
+        self.sessions.touch_sheep(&args.id);
         self.run(json!({ "op": "say", "id": args.id, "text": args.text }))
             .await
     }
@@ -172,6 +174,7 @@ impl Sheep {
         &self,
         Parameters(args): Parameters<StatusArgs>,
     ) -> Result<String, String> {
+        self.sessions.touch_sheep(&args.id);
         self.run(json!({ "op": "status", "id": args.id, "status": args.status }))
             .await
     }

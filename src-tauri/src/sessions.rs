@@ -25,6 +25,16 @@ impl Sessions {
         Some(session.sheep.clone())
     }
 
+    /// Any call that names a sheep counts as activity for the agent that owns it.
+    pub fn touch_sheep(&self, sheep: &str) {
+        let now = Instant::now();
+        for session in self.lock().values_mut() {
+            if session.sheep == sheep {
+                session.seen = now;
+            }
+        }
+    }
+
     pub fn remember(&self, agent: &str, sheep: &str) {
         self.lock().insert(
             agent.to_string(),
@@ -88,6 +98,16 @@ mod tests {
             vec!["s2".to_string()]
         );
         assert_eq!(sessions.touch("claude"), None);
+    }
+
+    #[test]
+    fn using_the_sheep_keeps_it_from_expiring() {
+        let sessions = Sessions::default();
+        sessions.remember("claude", "s2");
+        sessions.touch_sheep("s2");
+        assert!(sessions
+            .expired(Instant::now() + IDLE - Duration::from_secs(1))
+            .is_empty());
     }
 
     #[test]
