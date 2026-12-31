@@ -159,6 +159,21 @@ fn watch(app: AppHandle, desktop: Desktop) {
     }
 }
 
+/// Opens the developer toolbar window, or brings it to the front when it is already open.
+fn open_dev_toolbar(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("dev") {
+        let _ = window.set_focus();
+        return;
+    }
+    let built = WebviewWindowBuilder::new(app, "dev", WebviewUrl::App("dev.html".into()))
+        .title("sheep dev")
+        .inner_size(320.0, 480.0)
+        .build();
+    if let Err(error) = built {
+        eprintln!("[schaf] dev toolbar failed: {error}");
+    }
+}
+
 fn tray(app: &AppHandle) -> tauri::Result<()> {
     let item = |id: &str, text: &str| MenuItem::with_id(app, id, text, true, None::<&str>);
     let wool = Submenu::with_items(
@@ -216,10 +231,14 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             &item("quit", "Quit")?,
         ],
     )?;
+    // The developer toolbar exists only in debug builds, release menus stay as they are
+    #[cfg(debug_assertions)]
+    menu.append(&item("dev-toolbar", "Dev toolbar")?)?;
     let builder = TrayIconBuilder::new()
         .menu(&menu)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "quit" => app.exit(0),
+            "dev-toolbar" => open_dev_toolbar(app),
             name => {
                 if let Err(error) = app.emit_to(label(0), "command", name) {
                     eprintln!("[schaf] menu command failed: {error}");
