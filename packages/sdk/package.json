@@ -4,7 +4,23 @@
   "description": "Typed client for the local sheep.exe API: list, add, steer and watch the sheep.",
   "type": "module",
   "license": "MIT",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kieksme/kieks.me.sheep.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/kieksme/kieks.me.sheep/tree/main/packages/sdk#readme",
+  "bugs": {
+    "url": "https://github.com/kieksme/kieks.me.sheep/issues"
+  },
+  "keywords": [
+    "sheep",
+    "desktop",
+    "agent",
+    "mcp",
+    "sdk",
+    "typescript"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -18,7 +34,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
   "engines": {
     "node": ">=22"
@@ -27,10 +44,14 @@
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepack": "pnpm run build"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
     "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
