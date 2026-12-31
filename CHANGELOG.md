@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.5.0](https://github.com/kieksme/kieks.me.sheep/compare/v1.4.0...v1.5.0) (2026-12-31)
+
+
+### Features
+
+* **sheep:** add bathtub with shower ([#32](https://github.com/kieksme/kieks.me.sheep/issues/32)) ([b01752d](https://github.com/kieksme/kieks.me.sheep/commit/b01752d4e5d8a3399d2f5a7d446cdaa4d077b5ff))
+* **sheep:** add bleating with mute switch ([#34](https://github.com/kieksme/kieks.me.sheep/issues/34)) ([a8514bb](https://github.com/kieksme/kieks.me.sheep/commit/a8514bb386bc9c4b11737b5d366a7a8152a370a5))
+* **sheep:** add duck as a second animal ([#33](https://github.com/kieksme/kieks.me.sheep/issues/33)) ([7cb3b3c](https://github.com/kieksme/kieks.me.sheep/commit/7cb3b3cd4931358208c15d06012afbea12040d5a))
+* **sheep:** add football the sheep can kick ([#35](https://github.com/kieksme/kieks.me.sheep/issues/35)) ([5843f5f](https://github.com/kieksme/kieks.me.sheep/commit/5843f5ffbf43e4b8d3c53aacc82429539404c623))
+* **sheep:** let sheep ride on each other ([#31](https://github.com/kieksme/kieks.me.sheep/issues/31)) ([2c7a20a](https://github.com/kieksme/kieks.me.sheep/commit/2c7a20a4c870006ba7357c12f5b747d99dd102af))
+
+
+### Bug Fixes
+
+* **website:** show four legs in the sheep logo ([#29](https://github.com/kieksme/kieks.me.sheep/issues/29)) ([edea92f](https://github.com/kieksme/kieks.me.sheep/commit/edea92f77186a5d5e2beada923be706d6b8a265f))
+
 ## [1.4.0](https://github.com/kieksme/kieks.me.sheep/compare/v1.3.0...v1.4.0) (2026-12-30)
 
 
