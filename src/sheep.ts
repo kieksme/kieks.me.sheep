@@ -101,13 +101,22 @@ function screenEdge(s: Sheep, screens: Rect[]): Wall | undefined {
   return { x, dir: s.dir, top: screen.y, bottom: screen.y + screen.height, screen: true };
 }
 
+/** Pick the next everyday action. Walking is the most common, so the sheep mostly walks between the other animations. */
 export function pickAction(r: number): Action {
-  if (r < 0.5) return "walk";
-  if (r < 0.7) return "eat";
-  if (r < 0.8) return "idle";
-  if (r < 0.88) return "sleep";
-  if (r < 0.94) return "fart";
+  if (r < 0.66) return "walk";
+  if (r < 0.76) return "eat";
+  if (r < 0.84) return "idle";
+  if (r < 0.9) return "sleep";
+  if (r < 0.95) return "fart";
   return "poop";
+}
+
+/** How long an action lasts: walks run longer, idle pauses between animations are longer, the rest is short. */
+export function durationFor(action: Action, r: number): number {
+  if (action === "sleep") return 6 + r * 6;
+  if (action === "walk") return 4 + r * 5;
+  if (action === "idle") return 3 + r * 4;
+  return 2 + r * 3;
 }
 
 /** Droppings fall like the sheep when the window below them disappears. */
@@ -253,7 +262,7 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
   timer -= dt;
   if (timer <= 0 || action === "fall" || action === "drag") {
     action = pickAction(random());
-    timer = action === "sleep" ? 6 + random() * 6 : 2 + random() * 4;
+    timer = durationFor(action, random());
     if (action === "walk" && random() < 0.3) dir = dir === 1 ? -1 : 1;
     if (action !== "sleep" && world.screens.length > 1 && random() < PORTAL_CHANCE) {
       // Portal: beam the sheep in place, it reappears on the floor of another screen
