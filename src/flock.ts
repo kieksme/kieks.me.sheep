@@ -11,6 +11,10 @@ export const HOP_CHANCE = 0.5; // share of meetings where the walker leaps over 
 export const RIDE_TIME = 7; // s spent on the back before hopping off
 const HOP_VY = -220; // px/s, upwards
 const HOP_VX = 170; // px/s, long enough to land past the other sheep
+export const BULL_CHANCE = 0.03; // share of meetings where the walker charges and tosses the other sheep
+export const BULL_CHARGE = 0.8; // s the charge lasts
+const BULL_TOSS_VY = -260; // px/s, the tossed sheep flies up...
+const BULL_TOSS_VX = 240; // px/s, ...and away from the charger
 
 const standing = (s: Sheep): boolean => !["fall", "drag", "climb", "ride", "shock"].includes(s.action);
 
@@ -28,6 +32,13 @@ export function greet(flock: Game[], random: () => number = Math.random): Game[]
       const dir = gap > 0 ? 1 : -1;
       if (walker.dir !== dir) continue; // walking away, nothing to greet
       const roll = random();
+      if (roll < BULL_CHANCE && other.action !== "bath") {
+        // Bullfight: the walker charges, the other sheep is tossed away and lands on the far side
+        const tossed: Sheep = { ...other, dir, action: "fall", timer: 0, y: other.y - 2, vy: BULL_TOSS_VY, vx: dir * BULL_TOSS_VX, skip: other.y };
+        result[j] = { ...result[j], sheep: tossed };
+        result[i] = { ...result[i], sheep: { ...walker, dir, charge: BULL_CHARGE } };
+        continue;
+      }
       if (roll < RIDE_CHANCE && other.action !== "bath") {
         // Jump onto the other sheep's back and ride along
         const sheep: Sheep = { ...walker, dir, action: "ride", timer: RIDE_TIME, x: other.x, y: other.y - RIDE_HEIGHT };

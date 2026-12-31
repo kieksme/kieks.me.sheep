@@ -17,12 +17,15 @@ export interface Sheep {
   wall?: Wall; // only while climbing
   /** 0..1 while rolling over the top edge of a window after a climb. Undefined otherwise. */
   corner?: number;
+  /** Seconds left of a bull charge: the sheep runs faster while it lasts. */
+  charge?: number;
 }
 export interface World { screens: Rect[]; platforms: Platform[]; walls?: Wall[]; dock?: Rect | null }
 export interface Dropping { x: number; y: number; vy: number; age: number }
 
 export const SIZE = 64;
 const SPEED = 40; // px/s
+export const CHARGE_SPEED = 120; // px/s while a bull charge lasts
 const GRAVITY = 900; // px/s²
 const CLIMB_SPEED = 30;
 const JUMP_SPEED = 220; // jump up to the bottom edge of a window
@@ -172,7 +175,7 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
     if (action === "walk" && random() < 0.3) dir = dir === 1 ? -1 : 1;
   }
   if (action === "walk") {
-    const next = x + dir * SPEED * dt;
+    const next = x + dir * (s.charge === undefined ? SPEED : CHARGE_SPEED) * dt;
     const here: Sheep = { x, y: ground, dir, action, timer, vy: 0 };
     const wall = wallAhead(x, next, ground, dir, world.walls ?? []);
     if (wall && random() < CLIMB_CHANCE) return grabWall(here, wall);
@@ -183,5 +186,6 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
       dir = dir === 1 ? -1 : 1;
     }
   }
-  return { x, y: ground, dir, action, timer, vy: 0 };
+  const charge = s.charge === undefined || s.charge - dt <= 0 ? undefined : s.charge - dt;
+  return { x, y: ground, dir, action, timer, vy: 0, charge };
 }
