@@ -8,7 +8,7 @@ info:
     Requests with an Origin header are refused.
     The same server also serves MCP at /mcp (Streamable HTTP, stateless). Its tools are
     sheep_join, sheep_leave, sheep_list, sheep_add, sheep_remove, sheep_act, sheep_say and sheep_status.
-    sheep_join gives an agent its own sheep; it leaves after 30 minutes without a join.
+    sheep_join gives an agent its own sheep; it leaves after 30 minutes without activity from its agent.
 servers:
   - url: http://127.0.0.1:{port}/v1
     variables:
