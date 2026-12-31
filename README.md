@@ -34,6 +34,12 @@ Requirements: Node 22, pnpm, [Rust and the Tauri system packages](https://v2.tau
 Commit messages, branch names and documentation are written in English.
 Commits follow Conventional Commits (Release Please).
 
+## Browser extension
+
+`packages/extension` puts the same sheep on web pages in Chrome, Edge and Safari. See its [README](packages/extension/README.md).
+
+    pnpm build:extension && pnpm test:extension
+
 ## TypeScript SDK
 
 `packages/sdk` (`@kieksme/sheep-sdk`) is a typed client for the local API. It is not published yet.
