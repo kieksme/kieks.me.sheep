@@ -2,7 +2,8 @@
 import { DEFAULT_LOOK, LANDING_TIME, POKE_CONTACT, POKE_END, type Finger, type Look } from "./game.js";
 import type { Flower } from "./flowers.js";
 import { BALL_R, type Ball } from "./ball.js";
-import { SIZE, type Dropping, type Sheep } from "./sheep.js";
+import { SIZE, type Action, type Dropping, type Sheep } from "./sheep.js";
+import { blendPose, ease, poseFor } from "./pose.js";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -107,9 +108,19 @@ function head(ctx: Ctx, x: number, y: number, eyes: "open" | "closed" | "happy" 
   }
 }
 
-export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAULT_LOOK, landing = 0): void {
+/** `blend` mixes the pose from the previous action while `k` is below 1. */
+export function drawSheep(
+  ctx: Ctx,
+  sheep: Sheep,
+  t: number,
+  look: Look = DEFAULT_LOOK,
+  landing = 0,
+  blend?: { from: Action; k: number },
+): void {
   const { x, y, dir, action } = sheep;
   const { wool } = look;
+  const target = poseFor(action, t);
+  const p = blend && blend.k < 1 ? blendPose(poseFor(blend.from, t), target, ease(blend.k)) : target;
   ctx.save();
   if (action === "climb") {
     // Rotated by 90°: legs on the wall, head up
@@ -137,9 +148,8 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
   legs(ctx, sheep, t);
 
   if (action === "sleep") {
-    const breathe = Math.sin(t / 600) * 1.5;
-    body(ctx, 10 + breathe, 0, wool);
-    head(ctx, 22, -12 + breathe, "closed");
+    body(ctx, p.drop, p.lift, wool);
+    head(ctx, p.headX, p.headY, "closed");
     ctx.scale(dir, 1); // never mirror the Zs
     ctx.fillStyle = "#4a6fb5";
     for (let i = 0; i < 3; i++) {
@@ -149,47 +159,45 @@ export function drawSheep(ctx: Ctx, sheep: Sheep, t: number, look: Look = DEFAUL
       ctx.fillText("z", dir * (26 + phase * 14), -26 - phase * 30);
     }
   } else if (action === "eat") {
-    body(ctx, 0, 0, wool);
+    body(ctx, p.drop, p.lift, wool);
     // One smooth bite cycle: the head dips down to the grass, comes up, and chews in between
     const cycle = (t / 1100) % 1;
     const dip = (1 - Math.cos(cycle * Math.PI * 2)) / 2; // 0 up, 1 down, eased both ways
-    const chew = dip * 4 + Math.sin(t / 70) * 0.6;
-    head(ctx, 25 + dip * 4, -12 + dip * 6 + chew * 0.3, "happy");
+    head(ctx, p.headX, p.headY, "happy");
     ctx.fillStyle = "#4a9d3f";
     const length = 12 - ((t / 250) % 8); // grass gets shorter and grows back
     for (const gx of [30, 34, 38, 42]) ctx.fillRect(gx, -length, 2, length);
     ctx.fillRect(31 + dip * 4, -9 + dip * 6, 9, 2); // blade in the mouth, follows the head
   } else if (action === "fart") {
     const phase = (t / 900) % 1;
-    body(ctx, 0, Math.sin(Math.min(phase * 3, 1) * Math.PI) * 6, wool);
-    head(ctx, 24, -38, phase < 0.35 ? "wide" : "happy");
+    body(ctx, p.drop, p.lift, wool);
+    head(ctx, p.headX, p.headY, phase < 0.35 ? "wide" : "happy");
     ctx.globalAlpha = 0.85 * (1 - phase);
     for (const [dx, dy, r] of [[0, 0, 7], [-9, -7, 5], [-11, 6, 4]]) {
       circle(ctx, -34 - phase * 26 + dx, -24 + dy * (1 + phase), r + phase * 6, "#a8c66c");
     }
   } else if (action === "poop") {
-    const strain = Math.sin(t / 40) * 0.8;
-    body(ctx, 6 + strain, 0, wool);
-    head(ctx, 24, -32 + strain, "closed");
+    body(ctx, p.drop, p.lift, wool);
+    head(ctx, p.headX, p.headY, "closed");
     circle(ctx, -26, -12 + ((t / 25) % 12), 3, "#5a3a22");
   } else if (action === "drag" || action === "fall") {
-    body(ctx, 0, 0, wool);
-    head(ctx, 24, -40, "wide");
+    body(ctx, p.drop, p.lift, wool);
+    head(ctx, p.headX, p.headY, "wide");
   } else if (action === "climb") {
     // Each pull sags the body and strains the head, with a short grunt-shake at the top
     const strain = Math.abs(Math.sin(t / 260));
-    body(ctx, strain * 2.5, 0, wool);
-    head(ctx, 24, -38 + strain * 2.5, strain > 0.7 ? "wide" : "closed");
+    body(ctx, p.drop, p.lift, wool);
+    head(ctx, p.headX, p.headY, strain > 0.7 ? "wide" : "closed");
   } else if (action === "bath") {
     // Sitting in the tub: body bobs, head up and happy, foam on the wool
-    body(ctx, 0, Math.sin(t / 300) * 0.8, wool);
-    head(ctx, 24, -38, "happy");
+    body(ctx, p.drop, p.lift, wool);
+    head(ctx, p.headX, p.headY, "happy");
     for (const [fx, fy] of [[4, -26], [16, -31], [28, -25]]) circle(ctx, fx, fy, 2.5, "#ffffff");
     bathFront(ctx, t);
     shower(ctx, t);
   } else {
-    body(ctx, 0, 0, wool);
-    head(ctx, 24, -38, action === "idle" && t % 3000 < 150 ? "closed" : "open");
+    body(ctx, p.drop, p.lift, wool);
+    head(ctx, p.headX, p.headY, action === "idle" && t % 3000 < 150 ? "closed" : "open");
   }
   ctx.restore();
 }
