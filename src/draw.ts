@@ -118,6 +118,21 @@ function head(ctx: Ctx, x: number, y: number, eyes: "open" | "closed" | "happy" 
 }
 
 /** `blend` mixes the pose from the previous action while `k` is below 1. */
+const RAINBOW = ["#ff4d4d", "#ffa040", "#ffe04d", "#5fd35f", "#4da6ff", "#b565ff"];
+
+/** Rainbow trail out of the rear while the rocket climbs; it grows over the first 0.25 s. */
+function drawRocketTrail(ctx: Ctx, age: number): void {
+  const grow = Math.min(1, age / 0.25);
+  const length = 70 * grow;
+  ctx.save();
+  ctx.globalAlpha = 0.85 * grow;
+  RAINBOW.forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(-30 + i * 4, -10, 4, length); // stripes hang below the rear, the rocket flies up
+  });
+  ctx.restore();
+}
+
 export function drawSheep(
   ctx: Ctx,
   sheep: Sheep,
@@ -146,6 +161,7 @@ export function drawSheep(
     const { sx, sy } = squash(landing);
     ctx.scale(sx, sy);
   }
+  if (sheep.rocket !== undefined && sheep.vy < 0) drawRocketTrail(ctx, sheep.rocket);
   if (action === "bath") bathBack(ctx);
   if (look.animal === "duck") {
     drawDuck(ctx, sheep, t);

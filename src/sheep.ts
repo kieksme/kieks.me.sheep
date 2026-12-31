@@ -17,6 +17,8 @@ export interface Sheep {
   wall?: Wall; // only while climbing
   /** 0..1 while rolling over the top edge of a window after a climb. Undefined otherwise. */
   corner?: number;
+  /** Seconds since a rainbow rocket launch. Undefined otherwise. */
+  rocket?: number;
 }
 export interface World { screens: Rect[]; platforms: Platform[]; walls?: Wall[]; dock?: Rect | null }
 export interface Dropping { x: number; y: number; vy: number; age: number }
@@ -30,6 +32,8 @@ const JUMP_REACH = 200;
 const CLIMB_CHANCE = 0.5;
 const CORNER_TIME = 0.35; // s to roll over the top edge
 const SHOCK_TIME = 0.6; // s frozen with wide eyes when the floor vanishes
+const ROCKET_CHANCE = 0.01; // per action pick: rare launch straight up with a rainbow trail
+const ROCKET_UP = 900; // px/s launch speed, peaks about 450 px above the floor
 export const DOCK_HOP = -320; // px/s
 
 const spans = (s: Rect, x: number): boolean => x >= s.x && x <= s.x + s.width;
@@ -161,8 +165,8 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
       vx = -vx;
     }
     return y === ground && vy > 0
-      ? { ...s, x, y, vx: 0, vy: 0, skip: undefined, action: "idle", timer: 0.5 }
-      : { ...s, x, y, vx, vy, action: "fall" };
+      ? { ...s, x, y, vx: 0, vy: 0, skip: undefined, action: "idle", timer: 0.5, rocket: undefined }
+      : { ...s, x, y, vx, vy, action: "fall", rocket: s.rocket === undefined ? undefined : s.rocket + dt };
   }
   let { x, dir, action, timer } = s;
   timer -= dt;
@@ -170,6 +174,10 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
     action = pickAction(random());
     timer = action === "sleep" ? 6 + random() * 6 : 2 + random() * 4;
     if (action === "walk" && random() < 0.3) dir = dir === 1 ? -1 : 1;
+    if (action !== "sleep" && random() < ROCKET_CHANCE) {
+      // Rainbow rocket: launch straight up, the fall logic brings the sheep back down
+      return { x, y: ground - 2, dir, action: "fall", timer: 0, vy: -ROCKET_UP, vx: 0, rocket: 0 };
+    }
   }
   if (action === "walk") {
     const next = x + dir * SPEED * dt;
