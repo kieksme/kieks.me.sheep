@@ -115,6 +115,7 @@ struct Running {
     stop: oneshot::Sender<()>,
     token_file: PathBuf,
     alive: Arc<AtomicBool>,
+    setup: String,
 }
 
 struct Api {
@@ -122,6 +123,18 @@ struct Api {
     hosts: Vec<String>,
     bridge: Arc<Bridge>,
     sessions: Arc<Sessions>,
+}
+
+/// The command that adds this sheep to Claude Code. The token is in it, so it is only copied on request.
+pub fn setup_line(port: u16, token: &str) -> String {
+    format!("claude mcp add --transport http sheep http://127.0.0.1:{port}/mcp --header \"Authorization: Bearer {token}\"")
+}
+
+/// The command that adds this sheep to Claude Code, with the token. `None` while the API is off.
+pub fn setup_command(app: &AppHandle) -> Option<String> {
+    let server = app.state::<Server>();
+    let running = server.0.lock().ok()?;
+    running.as_ref().map(|running| running.setup.clone())
 }
 
 pub fn is_running(app: &AppHandle) -> bool {
@@ -146,6 +159,7 @@ pub fn start(app: &AppHandle) -> Result<(), String> {
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
     let token = new_token().map_err(|e| e.to_string())?;
     let token_file = write_token_file(app, port, &token)?;
+    let setup = setup_line(port, &token);
     let bridge = app.state::<Arc<Bridge>>().inner().clone();
     let sessions = Arc::new(Sessions::default());
     let alive = Arc::new(AtomicBool::new(true));
@@ -173,6 +187,7 @@ pub fn start(app: &AppHandle) -> Result<(), String> {
         stop,
         token_file,
         alive,
+        setup,
     });
     println!("[schaf] API on http://127.0.0.1:{port}/v1");
     Ok(())
@@ -475,6 +490,13 @@ mod tests {
             builder = builder.header(header::AUTHORIZATION, auth);
         }
         builder.body(Body::empty()).expect("request")
+    }
+
+    #[test]
+    fn setup_line_names_the_mcp_url_and_the_token() {
+        let line = setup_line(4000, TOKEN);
+        assert!(line.starts_with("claude mcp add --transport http sheep http://127.0.0.1:4000/mcp"));
+        assert!(line.ends_with(&format!("--header \"Authorization: Bearer {TOKEN}\"")));
     }
 
     #[test]

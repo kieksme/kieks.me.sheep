@@ -193,6 +193,21 @@ fn open_dev_toolbar(app: &AppHandle) {
     }
 }
 
+/// Copies the command that adds the sheep to Claude Code. Starts the API first when it is off,
+/// so the entry always has a working command to copy.
+fn copy_agent_setup(app: &AppHandle) {
+    if !api::is_running(app) {
+        toggle_api(app);
+    }
+    let Some(command) = api::setup_command(app) else {
+        return eprintln!("[schaf] developer access could not start, nothing copied");
+    };
+    match arboard::Clipboard::new().and_then(|mut clipboard| clipboard.set_text(command)) {
+        Ok(()) => println!("[schaf] agent setup copied"),
+        Err(error) => eprintln!("[schaf] could not copy the agent setup: {error}"),
+    }
+}
+
 fn tray(app: &AppHandle) -> tauri::Result<()> {
     let item = |id: &str, text: &str| MenuItem::with_id(app, id, text, true, None::<&str>);
     let wool = Submenu::with_items(
@@ -257,6 +272,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             &effects,
             &PredefinedMenuItem::separator(app)?,
             &developer,
+            &item("agent:copy", "Copy agent setup")?,
             &PredefinedMenuItem::separator(app)?,
             &item("quit", "Quit")?,
         ],
@@ -273,6 +289,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
                 app.exit(0);
             }
             "api:toggle" => toggle_api(app),
+            "agent:copy" => copy_agent_setup(app),
             "dev-toolbar" => open_dev_toolbar(app),
             name => {
                 if let Err(error) = app.emit_to(label(0), "command", name) {
