@@ -3,7 +3,7 @@ import { DEFAULT_LOOK, LANDING_TIME, POKE_CONTACT, POKE_END, type Finger, type L
 import type { Flower } from "./flowers.js";
 import { BALL_R, type Ball } from "./ball.js";
 import { SIZE, type Action, type Dropping, type Sheep, PORTAL_TIME } from "./sheep.js";
-import { blendPose, ease, poseFor } from "./pose.js";
+import { blendPose, ease, poseFor, type Pose } from "./pose.js";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -132,6 +132,12 @@ function drawPortal(ctx: Ctx, progress: number): void {
   ctx.restore();
 }
 
+/** Bull charge: stamping paws like the scrape, head lowered and thrust forward. */
+function chargePose(t: number): Pose {
+  const p = poseFor("scrape", t);
+  return { ...p, headX: p.headX + 6, headY: p.headY + 10 };
+}
+
 export function drawSheep(
   ctx: Ctx,
   sheep: Sheep,
@@ -142,7 +148,7 @@ export function drawSheep(
 ): void {
   const { x, y, dir, action } = sheep;
   const { wool } = look;
-  const target = poseFor(action, t);
+  const target = sheep.charge !== undefined && action === "walk" ? chargePose(t) : poseFor(action, t);
   const p = blend && blend.k < 1 ? blendPose(poseFor(blend.from, t), target, ease(blend.k)) : target;
   ctx.save();
   if (action === "climb") {
