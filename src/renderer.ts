@@ -4,16 +4,17 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { command, createBrain, frame, interactiveOverlay, type Brain, type Frame, type Screen } from "./brain.js";
 import { applyRequest, parseRequest } from "./bridge.js";
 import { diffEvents } from "./events.js";
-import { drawBall, drawDropping, drawFinger, drawFlower, drawSheep } from "./draw.js";
+import { drawBall, drawDropping, drawFinger, drawFlower, drawSay, drawSheep } from "./draw.js";
 import type { Ball } from "./ball.js";
 import { nextTransition, transitionK, type Transition } from "./pose.js";
 import { maybeBleat, setMuted } from "./sound.js";
 import type { Flower } from "./flowers.js";
 import type { Finger, Look } from "./game.js";
 import type { Dropping, Sheep } from "./sheep.js";
+import type { Entry } from "./roster.js";
 
 interface Member { sheep: Sheep; droppings: Dropping[]; finger: Finger | null; look: Look; landing: number }
-interface State { flock: Member[]; screens: Screen[]; flowers: Flower[]; ball: Ball | null }
+interface State { flock: Member[]; roster: Entry[]; screens: Screen[]; flowers: Flower[]; ball: Ball | null }
 
 const index = Number(getCurrentWebviewWindow().label.replace("overlay-", ""));
 const canvas = document.querySelector("canvas")!;
@@ -32,7 +33,7 @@ function resize(): void {
 const previousLanding: number[] = [];
 const transitions: (Transition | undefined)[] = [];
 
-function draw({ flock, screens, flowers, ball }: State): void {
+function draw({ flock, roster, screens, flowers, ball }: State): void {
   const screen = screens[index];
   if (!screen) return;
   // A sheep that just touched down bleats: after a poke, a throw or a leap
@@ -55,6 +56,8 @@ function draw({ flock, screens, flowers, ball }: State): void {
     for (const d of droppings) drawDropping(ctx, d);
     drawSheep(ctx, sheep, now, look, landing, k < 1 ? { from: tr.from, k } : undefined);
     if (finger) drawFinger(ctx, finger);
+    const say = roster[i]?.say;
+    if (say) drawSay(ctx, say.text, sheep.x, sheep.y);
   });
 }
 
@@ -92,7 +95,7 @@ async function runBrain(): Promise<void> {
       interactive = wanted;
       invoke("set_interactive", { index: wanted }).catch(fail);
     }
-    emit("state", { flock: brain.flock, screens: brain.screens, flowers: brain.flowers, ball: brain.ball } satisfies State).catch(fail);
+    emit("state", { flock: brain.flock, roster: brain.roster, screens: brain.screens, flowers: brain.flowers, ball: brain.ball } satisfies State).catch(fail);
   });
   // From now on Rust may send screens and windows
   await invoke("ready");

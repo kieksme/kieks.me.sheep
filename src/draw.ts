@@ -408,3 +408,40 @@ export function drawFinger(ctx: Ctx, finger: Finger): void {
   ctx.stroke(path);
   ctx.restore();
 }
+
+export const BUBBLE_MAX_WIDTH = 200; // world units, a bit wider than a sheep
+const BUBBLE_FONT = "12px sans-serif";
+
+/** Shortens `text` with an ellipsis until `measure` says it fits in `max`. */
+export function fit(text: string, measure: (s: string) => number, max: number): string {
+  if (measure(text) <= max) return text;
+  let cut = text.length;
+  while (cut > 0 && measure(`${text.slice(0, cut)}…`) > max) cut -= 1;
+  return `${text.slice(0, cut)}…`;
+}
+
+/** A speech bubble above a sheep. `x` and `y` are the sheep's left edge and feet. */
+export function drawSay(ctx: Ctx, text: string, x: number, y: number): void {
+  ctx.save();
+  ctx.font = BUBBLE_FONT;
+  const shown = fit(text, (s) => ctx.measureText(s).width, BUBBLE_MAX_WIDTH - 12);
+  const width = Math.min(BUBBLE_MAX_WIDTH, ctx.measureText(shown).width + 12);
+  const height = 18;
+  const left = x + SIZE / 2 - width / 2;
+  const top = y - 84 - height;
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = DARK;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.rect(left, top, width, height);
+  ctx.moveTo(x + SIZE / 2 - 4, top + height);
+  ctx.lineTo(x + SIZE / 2, top + height + 6);
+  ctx.lineTo(x + SIZE / 2 + 4, top + height);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = DARK;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+  ctx.fillText(shown, x + SIZE / 2, top + height / 2);
+  ctx.restore();
+}
