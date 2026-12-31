@@ -16,10 +16,14 @@ describe("floor vanishes", () => {
     expect(shocked.vy).toBe(0);
   });
 
-  it("falls after the shock is over", () => {
+  it("slips down the ledge after the shock is over", () => {
     let sheep = step(walker(), noLedge, 0.02, () => 0.5);
-    for (let i = 0; i < 40; i++) sheep = step(sheep, noLedge, 0.02, () => 0.5);
-    expect(sheep.action).toBe("fall");
+    const seen = new Set<string>([sheep.action]);
+    for (let i = 0; i < 150; i++) {
+      sheep = step(sheep, noLedge, 0.02, () => 0.5);
+      seen.add(sheep.action);
+    }
+    expect(seen.has("slip")).toBe(true);
   });
 
   it("does not shock a sheep that still has its floor", () => {

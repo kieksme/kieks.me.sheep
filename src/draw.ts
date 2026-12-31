@@ -161,6 +161,12 @@ export function drawSheep(
     const { sx, sy } = squash(landing);
     ctx.scale(sx, sy);
   }
+  if (sheep.chute !== undefined) drawParachute(ctx, sheep.chute);
+  if (landing > 0 && action !== "climb") {
+    // Dust cloud where the sheep touched down, fading with the squash
+    const k = landing / LANDING_TIME;
+    for (const dx of [-18, 0, 18]) circle(ctx, dx * (1 + (1 - k)), -2, 3 + (1 - k) * 4, `rgba(200, 190, 170, ${(0.6 * k).toFixed(2)})`);
+  }
   if (sheep.rocket !== undefined && sheep.vy < 0) drawRocketTrail(ctx, sheep.rocket);
   if (action === "bath") bathBack(ctx);
   if (look.animal === "duck") {
@@ -208,7 +214,7 @@ export function drawSheep(
     body(ctx, p.drop, p.lift, wool);
     head(ctx, p.headX, p.headY, "closed");
     circle(ctx, -26, -12 + ((t / 25) % 12), 3, "#5a3a22");
-  } else if (action === "drag" || action === "fall") {
+  } else if (action === "drag" || action === "fall" || action === "slip") {
     body(ctx, p.drop, p.lift, wool);
     head(ctx, p.headX, p.headY, "wide");
   } else if (action === "climb") {
@@ -219,6 +225,19 @@ export function drawSheep(
     ctx.globalAlpha = 1 - phase;
     circle(ctx, p.headX + 12 + phase * 6, p.headY - 6 - phase * 10, 2 + phase * 2, "#ffffff");
     ctx.globalAlpha = 1;
+  } else if (action === "scrape") {
+    // Hooves dig into the ground before the jump: eyes narrowed, a little dust
+    body(ctx, p.drop, p.lift, wool);
+    head(ctx, p.headX, p.headY, "squint");
+    const scrape = Math.sin(t / 60) * 2;
+    ctx.strokeStyle = "#b8a68a";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (const dx of [-4, 10, 24]) {
+      ctx.moveTo(dx + scrape, 0);
+      ctx.lineTo(dx + 6 + scrape, -4);
+    }
+    ctx.stroke();
   } else if (action === "shock") {
     // Frozen mid-step: eyes wide, a flash of "!" above the head
     body(ctx, p.drop, p.lift, wool);
@@ -354,6 +373,28 @@ export function drawBall(ctx: Ctx, ball: Ball): void {
     circle(ctx, Math.cos(angle) * 5, Math.sin(angle) * 5, 1.8, DARK);
   }
   ctx.restore();
+}
+
+/** Parachute above the sheep: opens over 0.4 s, red dome with a white stripe, strings down to the back. */
+function drawParachute(ctx: Ctx, age: number): void {
+  const open = ease(Math.min(1, age / 0.4));
+  const cx = 24;
+  const cy = -74;
+  ctx.strokeStyle = "#555";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const dx of [-24, -8, 8, 24]) {
+    ctx.moveTo(cx + dx * open, cy + 2 * open);
+    ctx.lineTo(cx + dx * 0.25, -46);
+  }
+  ctx.stroke();
+  ctx.fillStyle = "#e35d6a";
+  ctx.beginPath();
+  ctx.arc(cx, cy, 28 * open, Math.PI, 0); // top half of the dome
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#fbfbf6";
+  ctx.fillRect(cx - 4 * open, cy - 28 * open, 8 * open, 28 * open);
 }
 
 /** A small flower standing on an edge: green stem, pink petals, yellow centre. */
