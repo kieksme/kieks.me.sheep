@@ -17,6 +17,8 @@ export interface Sheep {
   wall?: Wall; // only while climbing
   /** 0..1 while rolling over the top edge of a window after a climb. Undefined otherwise. */
   corner?: number;
+  /** Seconds since the parachute opened. Undefined when there is no parachute. */
+  chute?: number;
 }
 export interface World { screens: Rect[]; platforms: Platform[]; walls?: Wall[]; dock?: Rect | null }
 export interface Dropping { x: number; y: number; vy: number; age: number }
@@ -35,6 +37,10 @@ const SLIP_START = 25; // px/s, the first slide is slow
 const SLIP_ACCEL = 260; // px/s² so the slide speeds up
 const SLIP_MAX = 420; // px/s
 const SCRAPE_TIME = 0.5; // s scraping the ground before a jump
+const PARACHUTE_CHANCE = 0.15; // share of slides that end with a parachute
+const CHUTE_SPEED = 110; // px/s, the speed under a parachute
+const JUMP_DOWN_CHANCE = 0.02; // per frame at an edge with no ledge in reach: the sheep decides to jump down
+const JUMP_DOWN_UP = 120; // px/s, a small hop off the edge
 const LEAP_UP = 300; // px/s launch speed of a jump
 const LEAP_AIR = (2 * LEAP_UP) / GRAVITY; // s in the air for a jump that starts and ends at the same height
 const LEAP_MAX = 120; // px: widest gap a sheep will jump
@@ -137,13 +143,18 @@ function climb(s: Sheep, wall: Wall, world: World, dt: number): Sheep {
   return { ...s, y, wall: current };
 }
 
+/** Does the floor drop away just in front of the walker, on a screen? */
+function dropAhead(x: number, ground: number, dir: 1 | -1, world: World): boolean {
+  const probe = (dir > 0 ? x + SIZE : x) + dir * 6;
+  // Only a gap on a screen counts: the screen edge is handled by turning around
+  if (!world.screens.some((s) => spans(s, probe))) return false;
+  return groundBelow(probe - SIZE / 2, ground, world) > ground + 1;
+}
+
 /** Distance from the walker's leading edge to a ledge it can jump to, when the floor drops in front. Null otherwise. */
 function leapDistance(x: number, ground: number, dir: 1 | -1, world: World): number | null {
+  if (!dropAhead(x, ground, dir, world)) return null;
   const lead = dir > 0 ? x + SIZE : x;
-  const probe = lead + dir * 6;
-  // Only a gap on a screen counts: the screen edge is handled by turning around
-  if (!world.screens.some((s) => spans(s, probe))) return null;
-  if (groundBelow(probe - SIZE / 2, ground, world) <= ground + 1) return null; // the floor carries on
   let best: number | null = null;
   for (const p of world.platforms) {
     if (p.y < ground - LEAP_RISE || p.y > ground + LEAP_DROP) continue;
@@ -155,11 +166,11 @@ function leapDistance(x: number, ground: number, dir: 1 | -1, world: World): num
 }
 
 /** Cartoon and gap beats: the floor vanishes (freeze, slip), or the sheep scrapes and jumps. Null when no beat applies. */
-function beat(s: Sheep, world: World, ground: number, dt: number): Sheep | null {
+function beat(s: Sheep, world: World, ground: number, dt: number, random: () => number): Sheep | null {
   if (s.action === "scrape") {
     const timer = s.timer - dt;
     // The jump: lift the feet so the fall logic takes over with the launch speed
-    return timer > 0 ? { ...s, timer } : { ...s, action: "fall", timer: 0, y: s.y - 2, vy: -LEAP_UP };
+    return timer > 0 ? { ...s, timer } : { ...s, action: "fall", timer: 0, y: s.y - 2 };
   }
   if (s.action === "shock") {
     const timer = s.timer - dt;
@@ -172,7 +183,10 @@ function beat(s: Sheep, world: World, ground: number, dt: number): Sheep | null 
     const below = groundBelow(s.x, y, world);
     if (y >= below) return { ...s, y: below, action: "idle", timer: 0.5, vy: 0, vx: 0 };
     const timer = s.timer - dt;
-    return timer > 0 ? { ...s, y, vy: speed, timer } : { ...s, y, action: "fall", timer: 0, vy: speed, vx: 0 };
+    if (timer > 0) return { ...s, y, vy: speed, timer };
+    // Sometimes the sheep lets go with a parachute open
+    const chute = random() < PARACHUTE_CHANCE ? 0 : undefined;
+    return { ...s, y, action: "fall", timer: 0, vy: speed, vx: 0, chute };
   }
   if (s.y < ground - 1 && (s.action === "walk" || s.action === "idle")) {
     return { ...s, action: "shock", timer: SHOCK_TIME, vy: 0, vx: 0 };
@@ -187,13 +201,15 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
     return corner < 1 ? { ...s, corner } : { ...s, corner: undefined, action: "walk", timer: 2 };
   }
   const ground = groundBelow(s.x, s.y, world, s.skip);
-  const current = beat(s, world, ground, dt);
+  const current = beat(s, world, ground, dt, random);
   if (current) return current;
   // The floor rose beneath the feet (Dock): get pushed up
   if (s.y > ground + 1) return { ...s, y: ground - 2, vy: DOCK_HOP, action: "fall", timer: 0 };
   // Window gone, edge passed or pushed: fly and fall
   if (s.y < ground - 1) {
-    const vy = s.vy + GRAVITY * dt;
+    const accelerated = s.vy + GRAVITY * dt;
+    // Under a parachute the fall is slowed down to a steady speed
+    const vy = s.chute === undefined ? accelerated : Math.min(accelerated, CHUTE_SPEED);
     const y = Math.min(ground, s.y + vy * dt);
     let vx = s.vx ?? 0;
     let x = s.x + vx * dt;
@@ -202,8 +218,8 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
       vx = -vx;
     }
     return y === ground && vy > 0
-      ? { ...s, x, y, vx: 0, vy: 0, skip: undefined, action: "idle", timer: 0.5 }
-      : { ...s, x, y, vx, vy, action: "fall" };
+      ? { ...s, x, y, vx: 0, vy: 0, skip: undefined, action: "idle", timer: 0.5, chute: undefined }
+      : { ...s, x, y, vx, vy, action: "fall", chute: s.chute === undefined ? undefined : s.chute + dt };
   }
   let { x, dir, action, timer } = s;
   timer -= dt;
@@ -217,7 +233,12 @@ export function step(s: Sheep, world: World, dt: number, random: () => number = 
     const reach = leapDistance(x, ground, dir, world);
     if (reach !== null) {
       const vx = (dir * (reach + SIZE)) / LEAP_AIR; // land a full sheep beyond the near edge
-      return { x, y: ground, dir, action: "scrape", timer: SCRAPE_TIME, vx, vy: 0 };
+      return { x, y: ground, dir, action: "scrape", timer: SCRAPE_TIME, vx, vy: -LEAP_UP };
+    }
+    // No ledge in reach but a drop ahead: sometimes the sheep decides to jump down, parachute open or not
+    if (dropAhead(x, ground, dir, world) && random() < JUMP_DOWN_CHANCE) {
+      const chute = random() < PARACHUTE_CHANCE ? 0 : undefined;
+      return { x, y: ground, dir, action: "scrape", timer: SCRAPE_TIME, vx: dir * 40, vy: -JUMP_DOWN_UP, chute };
     }
     const next = x + dir * SPEED * dt;
     const here: Sheep = { x, y: ground, dir, action, timer, vy: 0 };

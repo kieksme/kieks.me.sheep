@@ -146,6 +146,7 @@ export function drawSheep(
     const { sx, sy } = squash(landing);
     ctx.scale(sx, sy);
   }
+  if (sheep.chute !== undefined) drawParachute(ctx, sheep.chute);
   if (landing > 0 && action !== "climb") {
     // Dust cloud where the sheep touched down, fading with the squash
     const k = landing / LANDING_TIME;
@@ -356,6 +357,28 @@ export function drawBall(ctx: Ctx, ball: Ball): void {
     circle(ctx, Math.cos(angle) * 5, Math.sin(angle) * 5, 1.8, DARK);
   }
   ctx.restore();
+}
+
+/** Parachute above the sheep: opens over 0.4 s, red dome with a white stripe, strings down to the back. */
+function drawParachute(ctx: Ctx, age: number): void {
+  const open = ease(Math.min(1, age / 0.4));
+  const cx = 24;
+  const cy = -74;
+  ctx.strokeStyle = "#555";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const dx of [-24, -8, 8, 24]) {
+    ctx.moveTo(cx + dx * open, cy + 2 * open);
+    ctx.lineTo(cx + dx * 0.25, -46);
+  }
+  ctx.stroke();
+  ctx.fillStyle = "#e35d6a";
+  ctx.beginPath();
+  ctx.arc(cx, cy, 28 * open, Math.PI, 0); // top half of the dome
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#fbfbf6";
+  ctx.fillRect(cx - 4 * open, cy - 28 * open, 8 * open, 28 * open);
 }
 
 /** A small flower standing on an edge: green stem, pink petals, yellow centre. */
