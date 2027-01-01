@@ -7,9 +7,9 @@ const readme = readFileSync(new URL("README.md", root), "utf8");
 /** Targets of Markdown links plus HTML src, srcset and href attributes. */
 const targets = [...readme.matchAll(/\]\(([^)\s]+)\)|(?:src|srcset|href)="([^"]+)"/g)].map((m) => m[1] ?? m[2] ?? "");
 
-/** GitHub's heading anchors: lower case, punctuation and emoji dropped, spaces become hyphens. */
+/** GitHub's heading anchors: lower case, punctuation and emoji dropped (but joiners inside emoji stay), spaces become hyphens. */
 const anchors = [...readme.matchAll(/^#+ (.+)$/gm)].map(
-  (m) => "#" + (m[1] ?? "").toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-"),
+  (m) => "#" + (m[1] ?? "").toLowerCase().replace(/[^\p{L}\p{M}\p{N}\u200d\s_-]/gu, "").replace(/\s/g, "-"),
 );
 
 describe("README", () => {

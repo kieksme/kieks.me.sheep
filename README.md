@@ -9,14 +9,14 @@
 
 <p align="center">
   <a href="https://github.com/kieksme/kieks.me.sheep/releases/latest"><img src="https://img.shields.io/github/v/release/kieksme/kieks.me.sheep?label=sheep.exe&color=ff008f&labelColor=1e2a45&style=flat-square" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/macOS%20·%20Windows%20·%20Linux-00ffdc?style=flat-square" alt="Runs on macOS, Windows and Linux">
+  <img src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-00ffdc?style=flat-square" alt="Runs on macOS, Windows and Linux">
   <img src="https://img.shields.io/badge/productivity-0%25-3fbf5a?labelColor=1e2a45&style=flat-square" alt="Productivity: 0%">
 </p>
 
 <p align="center">
   <b><a href="https://github.com/kieksme/kieks.me.sheep/releases/latest">🐑 Adopt a sheep</a></b> ·
   <a href="http://sheep.kieks.me/en/">👉 Poke one in your browser</a> ·
-  <a href="#-for-shepherds-development">🧑‍🌾 Become a shepherd</a>
+  <a href="#-for-shepherds-development">🌾 Become a shepherd</a>
 </p>
 
 Meet your new coworker. It strolls along your window edges, grazes, naps and misbehaves.
@@ -106,7 +106,7 @@ not read anything from your desktop beyond what the sheep already uses.
 
 </details>
 
-## 🧑‍🌾 For shepherds: development
+## 🌾 For shepherds: development
 
 You need Node 22, pnpm, and [Rust with the Tauri system packages](https://v2.tauri.app/start/prerequisites/).
 
