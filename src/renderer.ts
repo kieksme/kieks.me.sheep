@@ -7,7 +7,7 @@ import { diffEvents } from "./events.js";
 import { drawBall, drawDropping, drawFinger, drawFlower, drawSay, drawSheep } from "./draw.js";
 import type { Ball } from "./ball.js";
 import { nextTransition, transitionK, type Transition } from "./pose.js";
-import { maybeBleat, setMuted } from "./sound.js";
+import { maybeBleat, maybeFart, maybeJump, setMuted, startedFart, tookOff } from "./sound.js";
 import type { Flower } from "./flowers.js";
 import type { Finger, Look } from "./game.js";
 import type { Dropping, Sheep } from "./sheep.js";
@@ -31,16 +31,30 @@ function resize(): void {
 }
 
 const previousLanding: number[] = [];
+const previousAction: (string | undefined)[] = [];
+const previousVy: number[] = [];
 const transitions: (Transition | undefined)[] = [];
 
+/**
+ * Bleat on touchdown, fart when a sheep starts to fart, jump when one takes off.
+ * Only the first overlay plays them: every overlay sees the whole flock, so each would play its own copy.
+ */
+function playSounds(flock: State["flock"]): void {
+  const now = performance.now();
+  flock.forEach(({ sheep, landing }, i) => {
+    if (landing > 0 && (previousLanding[i] ?? 0) === 0) maybeBleat(now);
+    if (startedFart(sheep.action, previousAction[i])) maybeFart(now);
+    if (tookOff(sheep.vy, previousVy[i] ?? 0)) maybeJump(now);
+    previousLanding[i] = landing;
+    previousAction[i] = sheep.action;
+    previousVy[i] = sheep.vy;
+  });
+}
+
 function draw({ flock, roster, screens, flowers, ball }: State): void {
+  if (index === 0) playSounds(flock);
   const screen = screens[index];
   if (!screen) return;
-  // A sheep that just touched down bleats: after a poke, a throw or a leap
-  flock.forEach((member, i) => {
-    if (member.landing > 0 && (previousLanding[i] ?? 0) === 0) maybeBleat(performance.now());
-    previousLanding[i] = member.landing;
-  });
   const scale = screen.css * devicePixelRatio;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
