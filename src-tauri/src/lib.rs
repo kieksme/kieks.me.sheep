@@ -11,7 +11,9 @@ use std::time::Duration;
 use serde::Serialize;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
+use tauri::{
+    AppHandle, CursorIcon, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry,
+};
 
 use platform::{Desktop, Rect};
 use screens::{Screen, Units};
@@ -55,12 +57,35 @@ fn ready(state: tauri::State<'_, Ready>) {
     state.0.store(true, Ordering::Relaxed);
 }
 
+/// Only overlays are click-through toggled. Other windows, such as the dev toolbar, keep their input.
+fn is_overlay(name: &str) -> bool {
+    name.starts_with("overlay-")
+}
+
+/// Hand over the sheep, arrow everywhere else.
+fn hover_cursor(over_sheep: bool) -> CursorIcon {
+    if over_sheep {
+        CursorIcon::Grab
+    } else {
+        CursorIcon::Default
+    }
+}
+
 /// Only the overlay `index` accepts clicks, all others let them pass through.
 #[tauri::command]
 fn set_interactive(app: AppHandle, index: Option<usize>) -> Result<(), String> {
+    let target = index.map(label);
     for (name, window) in app.webview_windows() {
+        if !is_overlay(&name) {
+            continue;
+        }
+        let over_sheep = Some(&name) == target.as_ref();
         window
-            .set_ignore_cursor_events(Some(name) != index.map(label))
+            .set_ignore_cursor_events(!over_sheep)
+            .map_err(|e| e.to_string())?;
+        // The webview only refreshes the cursor on a mouse move, but the sheep often moves under a still pointer.
+        window
+            .set_cursor_icon(hover_cursor(over_sheep))
             .map_err(|e| e.to_string())?;
     }
     Ok(())
@@ -340,4 +365,22 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("sheep failed to start");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_overlays_toggle_click_through() {
+        assert!(is_overlay("overlay-0"));
+        assert!(is_overlay("overlay-12"));
+        assert!(!is_overlay("dev"));
+    }
+
+    #[test]
+    fn hovering_the_sheep_shows_a_hand() {
+        assert_eq!(hover_cursor(true), CursorIcon::Grab);
+        assert_eq!(hover_cursor(false), CursorIcon::Default);
+    }
 }
