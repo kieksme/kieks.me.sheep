@@ -1,9 +1,11 @@
 mod api;
 mod mcp;
 mod platform;
+mod preferences;
 mod screens;
 mod sessions;
 
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::Duration;
@@ -60,6 +62,41 @@ fn ready(state: tauri::State<'_, Ready>) {
 /// Only overlays are click-through toggled. Other windows, such as the dev toolbar, keep their input.
 fn is_overlay(name: &str) -> bool {
     name.starts_with("overlay-")
+}
+
+/// Where the saved settings live.
+struct Preferences(PathBuf);
+
+/// Sends an effect to the simulation, and keeps it when it is a setting the user picked.
+fn send_command(app: &AppHandle, name: &str) {
+    if let Some(prefs) = app.try_state::<Preferences>() {
+        if preferences::is_saved(name) {
+            if let Err(error) = preferences::remember(&prefs.0, name) {
+                eprintln!("[schaf] could not save setting: {error}");
+            }
+        }
+    }
+    if let Err(error) = app.emit_to(label(0), "command", name) {
+        eprintln!("[schaf] menu command failed: {error}");
+    }
+}
+
+/// The settings window sends its picks here: they are saved, then sent to the simulation.
+#[tauri::command]
+fn set_setting(app: AppHandle, command: String) -> Result<(), String> {
+    if !preferences::is_saved(&command) {
+        return Err("not a saved setting".to_string());
+    }
+    send_command(&app, &command);
+    Ok(())
+}
+
+/// The overlay asks for the saved settings once at start, so the sheep starts as it was left.
+#[tauri::command]
+fn saved_settings(app: AppHandle) -> Vec<String> {
+    app.try_state::<Preferences>()
+        .map(|prefs| preferences::load(&prefs.0))
+        .unwrap_or_default()
 }
 
 /// Opens the settings window, or brings it to the front when it is already open.
@@ -339,11 +376,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             "agent:copy" => copy_agent_setup(app),
             "dev-toolbar" => open_dev_toolbar(app),
             "settings" => open_settings(app),
-            name => {
-                if let Err(error) = app.emit_to(label(0), "command", name) {
-                    eprintln!("[schaf] menu command failed: {error}");
-                }
-            }
+            name => send_command(app, name),
         });
     // macOS shows text in the menu bar, Windows and Linux need an icon
     #[cfg(target_os = "macos")]
@@ -368,6 +401,8 @@ pub fn run() {
             ready,
             set_interactive,
             open_settings_window,
+            set_setting,
+            saved_settings,
             api::agent_reply,
             api::agent_events
         ])
@@ -377,6 +412,9 @@ pub fn run() {
             let handle = app.handle().clone();
             app.manage(api::bridge(&handle));
             app.manage(api::Server::default());
+            app.manage(Preferences(
+                app.path().app_config_dir()?.join("settings.json"),
+            ));
             create_overlay(&handle, 0)?;
             tray(&handle)?;
             // Developer access can also be switched on at start, for scripts and headless runs

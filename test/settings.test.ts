@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { command, createBrain } from "../src/brain.js";
+import { DEFAULT_LOOK, newLook } from "../src/game.js";
 import { SETTINGS } from "../src/settingsCommands.js";
 
 const options = SETTINGS.flatMap((section) => section.options);
@@ -22,5 +23,17 @@ describe("settings window", () => {
   it("only sends commands the simulation accepts without throwing", () => {
     const brain = createBrain();
     for (const { command: name } of options) expect(() => command(brain, name)).not.toThrow();
+  });
+
+  it("keeps a chosen look for sheep that join later, even while the flock is empty", () => {
+    const brain = command(createBrain(), "wool:#f7b6cf");
+    expect(brain.look.wool).toBe("#f7b6cf");
+    expect(brain.flock).toHaveLength(0);
+    expect(newLook(() => 0.99, brain.look)).toEqual({ ...DEFAULT_LOOK, wool: "#f7b6cf" });
+  });
+
+  it("still lets the rare black sheep through on top of the chosen look", () => {
+    const base = { ...DEFAULT_LOOK, scale: 0.6 };
+    expect(newLook(() => 0, base)).toEqual({ ...base, wool: "#2b2b30" });
   });
 });

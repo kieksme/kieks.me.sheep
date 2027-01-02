@@ -31,6 +31,7 @@ export interface Brain {
   velocity: Point; // smoothed pointer velocity in px/s, used for throws
   flowers: Flower[];
   ball: Ball | null; // the football, when it is switched on
+  look: Look; // look for sheep that join later, set by the settings
 }
 
 export const createBrain = (): Brain => ({
@@ -38,6 +39,7 @@ export const createBrain = (): Brain => ({
   velocity: { x: 0, y: 0 },
   flowers: [],
   ball: null,
+  look: DEFAULT_LOOK,
 });
 
 /** Adds a sheep at the end of the flock and gives it the next stable ID. */
@@ -85,7 +87,7 @@ export function frame(brain: Brain, data: Frame, dt: number, random: () => numbe
   if (!screens.length) return { ...brain, cursor: data.cursor };
   world = { ...world, dock: dockRect(world.dock ?? null, data.cursor, screens, dock) };
   if (!flock.length) {
-    ({ flock, roster, serial } = appendSheep({ ...brain, flock, roster, serial }, screens[0], random));
+    ({ flock, roster, serial } = appendSheep({ ...brain, flock, roster, serial }, screens[0], random, brain.look));
   }
   // Riders follow their carriers instead of walking on their own
   const previous = flock;
@@ -139,6 +141,11 @@ export function parseLook(name: string): Partial<Look> | null {
 
 export function command(brain: Brain, name: string, random: () => number = Math.random): Brain {
   const { flock, held, world, cursor } = brain;
+  // Looks also count for sheep that join later, so they are kept even while the flock is empty
+  const look = parseLook(name);
+  if (look) {
+    return { ...brain, look: { ...brain.look, ...look }, flock: flock.map((game) => ({ ...game, look: { ...game.look, ...look } })) };
+  }
   if (!flock.length) return brain;
   const everyone = (change: (game: Game) => Game): Brain => ({ ...brain, flock: flock.map(change) });
 
@@ -162,14 +169,12 @@ export function command(brain: Brain, name: string, random: () => number = Math.
   }
   if (name === "add") {
     if (flock.length >= MAX_SHEEP) return brain;
-    return appendSheep(brain, world.screens[0], random, newLook(random));
+    return appendSheep(brain, world.screens[0], random, newLook(random, brain.look));
   }
   if (name === "remove") {
     if (flock.length <= 1) return brain;
     return removeAt(brain, flock.length - 1);
   }
   if (["fart", "poop", "eat", "sleep", "bath"].includes(name)) return everyone((game) => act(game, name as Action));
-  const look = parseLook(name);
-  if (look) return everyone((game) => ({ ...game, look: { ...game.look, ...look } }));
   return brain;
 }

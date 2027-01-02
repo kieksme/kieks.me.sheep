@@ -1,5 +1,5 @@
-/** Settings window: one button per option. Each click sends the command to the overlay that runs the simulation. */
-import { emit } from "@tauri-apps/api/event";
+/** Settings window: one button per option. Each click saves the pick and sends it to the overlay that runs the simulation. */
+import { invoke } from "@tauri-apps/api/core";
 import { SETTINGS } from "./settingsCommands.js";
 
 const root = document.getElementById("options");
@@ -13,7 +13,7 @@ if (root) {
       button.type = "button";
       button.textContent = label;
       button.addEventListener("click", () => {
-        emit("command", command).catch((error: unknown) => console.error("[schaf] setting failed", error));
+        invoke("set_setting", { command }).catch((error: unknown) => console.error("[schaf] setting failed", error));
       });
       root.append(button);
     }
