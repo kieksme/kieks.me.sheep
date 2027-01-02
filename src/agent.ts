@@ -72,7 +72,7 @@ export function sheepStatus(brain: Brain, id: string, status: string): Outcome {
 export function sheepAdd(brain: Brain, name: string, screen: Rect, random: () => number = Math.random): Outcome {
   if (!validName(name)) return skipped(brain, "invalid");
   if (brain.flock.length >= MAX_SHEEP) return skipped(brain, "flock-full");
-  const added = appendSheep(brain, screen, random, newLook(random));
+  const added = appendSheep(brain, screen, random, newLook(random, brain.look));
   const last = added.roster.length - 1;
   const roster = added.roster.map((entry, i) => (i === last ? { ...entry, name } : entry));
   return done({ ...added, roster }, added.roster[last].id);

@@ -9,9 +9,9 @@ export const DEFAULT_LOOK: Look = { wool: "#f4f1ea", scale: 1, animal: "sheep" }
 export const BLACK_SHEEP_CHANCE = 0.05; // share of added sheep that come out black
 export const BLACK_WOOL = "#2b2b30";
 
-/** Look for a sheep that joins the flock: rarely black, otherwise the default look. */
-export function newLook(random: () => number = Math.random): Look {
-  return random() < BLACK_SHEEP_CHANCE ? { ...DEFAULT_LOOK, wool: BLACK_WOOL } : DEFAULT_LOOK;
+/** Look for a sheep that joins the flock: rarely black, otherwise the base look the user chose. */
+export function newLook(random: () => number = Math.random, base: Look = DEFAULT_LOOK): Look {
+  return random() < BLACK_SHEEP_CHANCE ? { ...base, wool: BLACK_WOOL } : base;
 }
 
 export interface Game {

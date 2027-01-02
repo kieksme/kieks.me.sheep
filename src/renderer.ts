@@ -74,10 +74,11 @@ async function runBrain(): Promise<void> {
     if (events.length) invoke("agent_events", { events }).catch(fail);
   };
 
-  await listen<string>("command", ({ payload }) => {
-    if (payload === "sound:on" || payload === "sound:off") setMuted(payload === "sound:off");
-    else advance(command(brain, payload));
-  });
+  const apply = (name: string): void => {
+    if (name === "sound:on" || name === "sound:off") setMuted(name === "sound:off");
+    else advance(command(brain, name));
+  };
+  await listen<string>("command", ({ payload }) => apply(payload));
   await listen<{ id: number; request: unknown }>("agent", ({ payload }) => {
     const parsed = parseRequest(payload.request);
     const outcome = parsed ? applyRequest(brain, parsed) :{ brain, reply: { status: "skipped" as const, reason: "invalid" as const } };
@@ -97,6 +98,8 @@ async function runBrain(): Promise<void> {
     }
     emit("state", { flock: brain.flock, roster: brain.roster, screens: brain.screens, flowers: brain.flowers, ball: brain.ball } satisfies State).catch(fail);
   });
+  // Settings the user picked last time, in place before the first sheep joins
+  for (const name of await invoke<string[]>("saved_settings")) apply(name);
   // From now on Rust may send screens and windows
   await invoke("ready");
 }
@@ -120,6 +123,11 @@ addEventListener("mousedown", (event) => {
   send("grab");
 });
 addEventListener("mouseup", letGo);
+// Right click only reaches here above the sheep, so it opens the sheep's settings
+addEventListener("contextmenu", (event) => {
+  event.preventDefault();
+  invoke("open_settings_window").catch(fail);
+});
 addEventListener("mousemove", (event) => {
   if (event.buttons === 0) letGo(); // safety net in case mouseup gets lost
 });
