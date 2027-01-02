@@ -120,6 +120,11 @@ addEventListener("mousedown", (event) => {
   send("grab");
 });
 addEventListener("mouseup", letGo);
+// Right click only reaches here above the sheep, so it opens the sheep's settings
+addEventListener("contextmenu", (event) => {
+  event.preventDefault();
+  invoke("open_settings_window").catch(fail);
+});
 addEventListener("mousemove", (event) => {
   if (event.buttons === 0) letGo(); // safety net in case mouseup gets lost
 });

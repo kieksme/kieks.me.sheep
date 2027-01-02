@@ -6,7 +6,7 @@
   "packageManager": "pnpm@10.28.0",
   "type": "module",
   "scripts": {
-    "build:web": "esbuild src/renderer.ts src/dev.ts --bundle --format=esm --outdir=dist && cp src/index.html src/dev.html dist/",
+    "build:web": "esbuild src/renderer.ts src/dev.ts src/settings.ts --bundle --format=esm --outdir=dist && cp src/index.html src/dev.html src/settings.html dist/",
     "start": "tauri dev",
     "dev:web": "pnpm -C website dev",
     "build": "tauri build",

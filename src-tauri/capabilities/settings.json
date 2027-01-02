@@ -1,0 +1,6 @@
+{
+  "identifier": "settings",
+  "description": "The settings window only sends commands as events",
+  "windows": ["settings"],
+  "permissions": ["core:event:default"]
+}

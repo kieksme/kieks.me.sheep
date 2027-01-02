@@ -62,6 +62,27 @@ fn is_overlay(name: &str) -> bool {
     name.starts_with("overlay-")
 }
 
+/// Opens the settings window, or brings it to the front when it is already open.
+fn open_settings(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("settings") {
+        let _ = window.set_focus();
+        return;
+    }
+    let built = WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings.html".into()))
+        .title("sheep settings")
+        .inner_size(300.0, 460.0)
+        .build();
+    if let Err(error) = built {
+        eprintln!("[schaf] settings failed: {error}");
+    }
+}
+
+/// Right click on the sheep: the overlay only gets clicks above the sheep, so this is the sheep's own menu.
+#[tauri::command]
+fn open_settings_window(app: AppHandle) {
+    open_settings(&app);
+}
+
 /// Hand over the sheep, arrow everywhere else.
 fn hover_cursor(over_sheep: bool) -> CursorIcon {
     if over_sheep {
@@ -295,6 +316,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             &item("add", "Add sheep")?,
             &item("remove", "Remove sheep")?,
             &effects,
+            &item("settings", "Settings...")?,
             &PredefinedMenuItem::separator(app)?,
             &developer,
             &item("agent:copy", "Copy agent setup")?,
@@ -316,6 +338,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             "api:toggle" => toggle_api(app),
             "agent:copy" => copy_agent_setup(app),
             "dev-toolbar" => open_dev_toolbar(app),
+            "settings" => open_settings(app),
             name => {
                 if let Err(error) = app.emit_to(label(0), "command", name) {
                     eprintln!("[schaf] menu command failed: {error}");
@@ -344,6 +367,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             ready,
             set_interactive,
+            open_settings_window,
             api::agent_reply,
             api::agent_events
         ])
@@ -376,6 +400,7 @@ mod tests {
         assert!(is_overlay("overlay-0"));
         assert!(is_overlay("overlay-12"));
         assert!(!is_overlay("dev"));
+        assert!(!is_overlay("settings"));
     }
 
     #[test]
